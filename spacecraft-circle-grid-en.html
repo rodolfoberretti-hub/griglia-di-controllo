@@ -1,0 +1,635 @@
+<!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px 26px}
+.bgrp h3{font-size:13px;margin:0 0 4px;font-weight:600}
+.brow{display:grid;grid-template-columns:24px minmax(0,1fr) 120px 92px;align-items:center;gap:8px;font-size:12.5px;line-height:1.25;padding:2px 0;border-bottom:1px solid var(--line)}
+.brow .bn{color:var(--muted);font-family:var(--f-mono)}
+.btrack{position:relative;height:12px;background:var(--hatch);border-radius:2px}
+.bfill{position:absolute;top:0;bottom:0;left:0;border-radius:2px}
+.btick{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px}
+.bval{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bsel{display:flex;gap:0;margin:2px 0 4px}.bsel button{border-radius:0;font-size:13px;padding:4px 10px}.bsel button:first-child{border-radius:6px 0 0 6px}.bsel button:last-child{border-radius:0 6px 6px 0;border-left:0}.bsel button[aria-pressed="true"]{background:var(--sel);font-weight:600}
+.vb{display:flex;gap:4px;align-items:flex-end;flex-wrap:wrap}
+.vcol{display:flex;flex-direction:column;align-items:center;gap:3px;width:30px}
+.vtrack{position:relative;width:14px;height:130px;background:var(--hatch);border-radius:2px}
+.vfill{position:absolute;left:0;right:0;bottom:0;border-radius:2px}
+.vtick{position:absolute;left:-4px;right:-4px;height:2px;margin-bottom:-1px}
+.vname{writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;height:118px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--ink)}
+.vval{font-family:var(--f-mono);font-size:10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.vnum{font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+</style></head><body>
+<title>Spacecraft, 36 parameters: published circular scheme and control grid</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: controls and status strip at the top, then the circular scheme, the bars and the frame table */
+:root{
+  --bg:#F1F4F5;--panel:#FFFFFF;--ink:#18232C;--muted:#5D6B75;--line:#C9D1D6;--ref:#8A949B;--hatch:#E8ECEE;--sel:#E4EAED;
+  --ok:#3B6D11;--warn:#F28500;--bad:#F26462;--bad-text:#D9403E;--accent:#18232C;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0F171D;--panel:#16212A;--ink:#E3E9ED;--muted:#98A6B0;--line:#2C3A45;--ref:#7E8A93;--hatch:#1B2731;--sel:#1E2C37;
+  --ok:#5E9A24;--warn:#FF9A1F;--bad:#FF7A78;--bad-text:#FF8A88;--accent:#E3E9ED;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F171D;--panel:#16212A;--ink:#E3E9ED;--muted:#98A6B0;--line:#2C3A45;--ref:#7E8A93;--hatch:#1B2731;--sel:#1E2C37;
+  --ok:#5E9A24;--warn:#FF9A1F;--bad:#FF7A78;--bad-text:#FF8A88;--accent:#E3E9ED;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.wrap{max-width:1500px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+h1{font-size:1.45rem;font-weight:600;margin:0;line-height:1.25;text-wrap:balance}
+h2{font-size:1rem;font-weight:600;margin:0}
+.sub{color:var(--muted);font-size:13px;margin:4px 0 0;max-width:90ch}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+button,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--panel);font-weight:600;min-width:92px}
+button:focus-visible,select:focus-visible,input:focus-visible,svg [tabindex]:focus-visible{outline:2px solid var(--warn);outline-offset:2px}
+input[type=range]{flex:1 1 220px;min-width:0;accent-color:var(--accent)}
+.readout{font-family:var(--f-mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.readout b{color:var(--ink);font-weight:500}
+.strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+@media (max-width:900px){.strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:480px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.chip{border:2px solid var(--line);border-radius:8px;padding:6px 9px;display:flex;flex-direction:column;gap:1px;min-width:0;background:var(--panel)}
+.chip .an{font-size:12px;color:var(--muted)}
+.chip .nm{font-weight:600;font-size:14px;line-height:1.2}
+.chip .st{font-size:13px;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.chip .pn{font-size:13px;font-weight:600;color:var(--bad-text);font-family:var(--f-mono)}
+.state{font-weight:600;padding:7px 11px;border-radius:6px;border:1.5px solid var(--line);margin:0}
+.figp{padding:8px}
+.chk{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink);cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--ok)}
+.figwrap{overflow-x:auto;display:flex;justify-content:center}
+.figwrap svg{display:block;width:100%;max-width:860px;height:auto;margin:0 auto}
+@media (min-width:900px){.figwrap svg{width:100%;height:auto;max-height:calc(100dvh - 40px)}}
+.wrap{max-width:1500px}
+svg text.cv{font-family:var(--f-mono);font-size:13px;font-weight:600;fill:var(--ink);letter-spacing:-.03em}
+svg text.cu{font-size:9.5px;fill:var(--muted)}
+svg text.th{font-family:var(--f-mono);font-size:12px;font-weight:600;fill:var(--muted)}
+svg text.colh{font-size:12px;font-weight:600;fill:var(--ink)}
+svg text{font-family:var(--f-body);font-size:13px;fill:var(--muted)}
+svg text.num{font-family:var(--f-mono);font-size:12px;fill:var(--ink)}
+svg text.pn{font-size:12.5px;fill:var(--ink)}
+svg text.ttl{font-family:var(--f-mono);font-size:13px;font-weight:600;fill:var(--bad-text)}
+svg text.ah{font-size:14px;font-weight:600}
+.row{cursor:pointer}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:1100px){.pair{grid-template-columns:1fr}}
+.pair h2{color:var(--muted)}
+.glg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted)}
+.glg i{display:inline-block;width:16px;height:12px;vertical-align:middle;margin-right:5px;border:1px solid #9AA6AE}
+#logmsg{font-size:13px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+.detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px 16px;margin:0}
+.detail dt{font-size:12px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.detail dd{margin:0;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+ol.ev{margin:0;padding-left:20px;font-size:14px}
+ol.ev li{font-variant-numeric:tabular-nums;color:var(--muted)}
+ol.ev li.now{color:var(--ink);font-weight:600}
+.legend{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 16px}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+.legend i.d{border-top:2px dashed}
+.gas{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 16px;border-top:1px solid var(--line);padding-top:10px}
+.gas div{display:flex;flex-direction:column;gap:1px;min-width:0}
+.gas span{font-size:12px;color:var(--muted);letter-spacing:.03em}
+.gas b{font-family:var(--f-mono);font-weight:500;font-variant-numeric:tabular-nums;font-size:14px}
+.tw{overflow-x:auto}
+table.vals{width:100%;border-collapse:collapse;font-size:13px;line-height:1.35;font-variant-numeric:tabular-nums}
+table.vals th{font-weight:500;color:var(--muted);font-size:12px;text-align:right;padding:2px 6px 4px;white-space:nowrap}
+table.vals th:nth-child(2){text-align:left}
+table.vals td{padding:2px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+table.vals td:nth-child(2){text-align:left}
+table.vals td.n{color:var(--muted)}
+table.vals tr.grp td{text-align:left;font-weight:600;padding-top:8px}
+table.vals .lim{color:var(--muted)}
+table.vals .s-r{color:var(--bad-text)}
+table.cause{width:100%;border-collapse:collapse;font-size:13px;line-height:1.35;font-variant-numeric:tabular-nums}
+table.cause th{font-weight:500;color:var(--muted);font-size:12px;text-align:left;padding:2px 6px 4px;white-space:nowrap}
+table.cause td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+table.cause tr.grp td{font-weight:600;padding-top:8px}
+.s-v{color:var(--ok)}.s-a{color:var(--warn)}
+ul.hyp{margin:0;padding-left:18px;font-size:14px;color:var(--muted)}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Spacecraft, 36 parameters: published circular scheme and control grid</h1>
+    <p class="sub">Rodolfo Berretti · ORCID 0009-0008-3313-1951 · Demonstration software. <b>Same simulation, two figures:</b> on the left the published circular scheme (Italian 10.5281/zenodo.24398663; English 10.5281/zenodo.24399196), unchanged; on the right the control grid, computed from the same mathematics and the same frame. The slider moves the two figures, the table and the bars together. <b>Autonomous spacecraft, with nobody on board, with or without robots.</b> The frame computed on board brings the base a snapshot of the vehicle's real situation: which parameter is deviating, in which direction and how much time is left to the point of no return. Each frame, that is figure, table of values and timestamp, remains as a graphical record of the mission and makes the decisions of the autonomous guidance verifiable. Mission of 9 days and 1.5 hours, 36 parameters in six functional areas; the pressurised cabin carries robots, instruments and cargo, and nobody breathes in it. Circular scheme with 11 concentric rings, one 10° wedge per parameter, no polygon; readable even on a screen 21.5 cm wide. Gas reserves from public data; the other values are illustrative. No official link with space agencies or with real vehicles.</p>
+  </header>
+
+  <div class="panel">
+    <div class="controls" role="group" aria-label="Scenario playback">
+      <button id="play" class="primary" type="button">Play</button>
+      <input id="frame" type="range" min="-1" max="0" value="-1" aria-label="Frame">
+      <select id="speed" aria-label="Playback speed">
+        <option value="400">slow</option>
+        <option value="180" selected>normal</option>
+        <option value="70">fast</option>
+      </select>
+      <label class="chk" for="b0l"><input id="b0l" type="checkbox" checked> physiological variation (within B0) in light green</label>
+      <label class="chk" for="bold"><input id="bold" type="checkbox" checked style="accent-color:var(--warn)"> bold graphics</label>
+      <button id="save" type="button">Save frame</button>
+      <button id="savelog" type="button" class="primary">Store the log file</button>
+      <span class="readout" id="readout"></span>
+    </div>
+    <div class="strip" id="strip"></div>
+    <p class="state" id="state"></p>
+    <div class="gas" id="gas"></div>
+    <div class="legend">
+      <span><i style="border-color:var(--ok)"></i>within norms, up to B1 (B0 = physiological variation)</span>
+      <span><i style="border-color:var(--warn)"></i>beyond B1</span>
+      <span><i style="border-color:var(--bad)"></i>beyond B2</span>
+      <span>Rings from the centre: parameter number · Value at no return · Time to no return · B2 · B1 · B0 · <b>R</b> · B0 · B1 · B2 · Time to no return · Value at no return · area arc. Rising values point outwards, falling values point towards the centre.</span>
+      <span>Time to no return = time left to the point of no return (dashed circle: time until the gas runs out, when the point of no return is not getting closer) · Value at no return = value of the parameter at the point of no return, on the same side as the triangle (inside or outside); the unit of measurement is in the table</span>
+    </div>
+  </div>
+
+  <div class="pair">
+  <section class="panel figp"><h2>Circular scheme (published)</h2><div class="figwrap"><svg id="fig" role="img" aria-label="Circular deviation scheme of the 36 parameters with time and value at no return"></svg></div></section>
+  <section class="panel figp"><h2>Control grid</h2><div class="figwrap"><svg id="gfig" role="img" aria-label="Grid of cells, one per parameter, with battleship coordinates"></svg></div>
+   <div class="glg"><span><i style="background:#D4EDBC"></i>within B0</span><span><i style="background:#5BAA3C"></i>up to B1</span><span><i style="background:#FFB45A"></i>up to B2</span><span><i style="background:#A0102A"></i>beyond B2</span><span><i style="background:repeating-linear-gradient(45deg,#B8C0C6 0 6px,#E3E7EA 6px 9px)"></i>uncertain measurement or invalid instrument (doubt)</span></div>
+  </section>
+  </div>
+  <p id="logmsg"></p>
+
+  <section class="panel">
+    <h2 id="ttitle">Frame table</h2>
+    <p class="sub" style="margin:0">Values of the frame shown, with the wedge number and the grid coordinate, in the same order as the areas: figures and table travel together and form the visual log file.</p>
+    <div class="tw"><table class="vals" id="tab"></table></div>
+  </section>
+
+  <section class="panel">
+    <h2>The same frame as bars</h2>
+    <p class="sub" style="margin:0">For side-by-side comparison: the same parameters of the same frame, drawn as conventional bars, each on its own scale. The bar fills up to the value; the green tick is the reference, the orange ticks B1 and the red ticks B2. Here the problem has to be searched for, reading bar by bar.</p>
+    <div class="bsel" role="group" aria-label="Bar layout"><button type="button" id="bh" aria-pressed="true">horizontal bars</button><button type="button" id="bc" aria-pressed="false" style="border-left:0">bars in one column</button><button type="button" id="bv" aria-pressed="false">vertical bars</button></div>
+    <div class="bars" id="bars"></div>
+  </section>
+
+  <div class="grid2">
+    <section class="panel">
+      <h2 id="dtitle">Selected parameter</h2>
+      <dl class="detail" id="detail"></dl>
+      <p class="sub" style="margin:0">Tap a wedge of the scheme.</p>
+    </section>
+    <section class="panel">
+      <h2>Events</h2>
+      <ol class="ev" id="events"></ol>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2>Measurements on a 21.5 cm screen</h2>
+    <p class="sub" style="margin:0">Computed from the geometry of the figure, with the scheme 21.5 cm wide (14.1" screen in portrait, 4:3 format assumed) and the eyes at 50 cm. Ergonomic standards usually require at least 16′ for lettering, preferably 20′.</p>
+    <h2 style="font-size:14px;color:var(--muted)">Circular scheme</h2><dl class="detail" id="sizes"></dl><h2 style="font-size:14px;color:var(--muted)">Control grid, 21.5 cm wide</h2><dl class="detail" id="gsizes"></dl>
+  </section>
+
+  <section class="panel">
+    <h2>What triggers the scenario, parameter by parameter</h2>
+    <p class="sub" style="margin:0">Two independent failures. The thresholds apply to the deviation from the reference; for the gas margins, B1 is half the reference margin and B2 is zero.</p>
+    <div class="tw"><table class="cause">
+      <thead><tr><th>Cause</th><th>Parameter</th><th>Reference</th><th>After the failure</th><th>Thresholds</th><th>What is seen</th></tr></thead>
+      <tbody>
+        <tr class="grp"><td colspan="6">T+2 d 00:00 · 0.6 mm hole in the cabin: 3.49 kg of air escape per day (0.81 kg O₂, 2.68 kg N₂)</td></tr>
+        <tr><td>The system holds the pressure by making up the gases</td><td>1 Cabin pressure</td><td>101.3 kPa</td><td>101.3 kPa</td><td>±1.0 / ±2.5 kPa</td><td class="s-v">No change: the leak is not visible here</td></tr>
+        <tr><td>The makeup keeps the composition</td><td>2 Cabin pO₂</td><td>21.3 kPa</td><td>21.3 kPa</td><td>±1.0 / ±2.0 kPa</td><td class="s-v">No change</td></tr>
+        <tr><td>Nobody breathes on board: O₂ only compensates for the losses</td><td>3 O₂ makeup</td><td>0.023 kg/d</td><td>0.84 kg/d (36 times)</td><td>±4.46 / ±8.92 kg/d</td><td class="s-v">Light green triangle pointing outwards: increase within B0</td></tr>
+        <tr><td>The O₂ reserve lasts much less, but it is enough</td><td>4 O₂ margin</td><td>3852.6 d</td><td>99.4 d</td><td>1926.3 d / 0 d</td><td class="s-a">Beyond B1 at once: orange triangle pointing towards the centre; the dashed circle gives the O₂ autonomy, about 100 days, well beyond re-entry. Together with the N₂ margin it forms a consistent group: the leak is real</td></tr>
+        <tr><td>Almost all of the leak is nitrogen</td><td>5 N₂ makeup</td><td>0.077 kg/d</td><td>2.76 kg/d (36 times)</td><td>±1.45 / ±2.90 kg/d</td><td class="s-a">Beyond B1 at once, at 92 % of B2: orange triangle pointing outwards, dashed time circle with the time until N₂ runs out, and value at no return 2.98 kg/d</td></tr>
+        <tr><td>30 kg of N₂ are no longer enough with a wide margin</td><td>6 N₂ margin</td><td>381.1 d</td><td>2.76 d</td><td>190.5 d / 0 d</td><td class="s-a">Beyond B1 at once: orange triangle pointing towards the centre, dashed time circle with the time until N₂ runs out, and value at no return 0 d</td></tr>
+        <tr class="grp"><td colspan="6">T+5 d 00:00 · degradation of the coolant loop pump (illustrative values)</td></tr>
+        <tr><td>The pump pushes less</td><td>14 Loop flow rate</td><td>20.0 kg/min</td><td>16.75 kg/min at end of mission</td><td>±2 / ±5 kg/min</td><td class="s-a">Beyond B1 at T+7 d 12:00</td></tr>
+        <tr><td>Less flow, the fluid heats up more</td><td>16 Return temp.</td><td>28.0 °C</td><td>31.25 °C</td><td>±3 / ±6 °C</td><td class="s-a">Beyond B1 at T+8 d 18:00</td></tr>
+        <tr><td>Drop in pump head</td><td>13 Loop pressure</td><td>300 kPa</td><td>283.7 kPa</td><td>±15 / ±40 kPa</td><td class="s-a">Beyond B1 at T+8 d 18:00</td></tr>
+        <tr><td>Reduced cooling of the electronics</td><td>17 Avionics temp.</td><td>35.0 °C</td><td>37.8 °C</td><td>±8 / ±15 °C</td><td class="s-v">Green triangle: below B1</td></tr>
+        <tr><td>Reduced cooling of the battery</td><td>11 Battery temp.</td><td>20.0 °C</td><td>21.6 °C</td><td>±8 / ±15 °C</td><td class="s-v">Green triangle: below B1</td></tr>
+        <tr><td>The pump draws more current</td><td>8 Bus current</td><td>40.0 A</td><td>41.6 A</td><td>±6 / ±12 A</td><td class="s-v">Green triangle: below B1</td></tr>
+        <tr class="grp"><td colspan="6">All the other 24 parameters stay at their reference for the whole mission</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="panel">
+    <h2>Scenario and calculation rules</h2>
+    <ul class="hyp">
+      <li>Mission with nobody on board, with or without robots; nominal duration 9 d 01 h 32 min; re-entry tolerance +1 day (assumption). Time to re-entry = nominal duration + tolerance − elapsed time. One frame every 2 hours plus one frame at each event.</li>
+      <li>Reserves at the start: 90 kg of O₂ and 30 kg of N₂, the same tanks as the service module of the spacecraft model in use today. Cabin composition: 23.3 % O₂ and 76.7 % N₂ by mass.</li>
+      <li>No metabolic consumption: nobody breathes on board. The cabin stays pressurised for robots, instruments and cargo; oxygen is used only to compensate for losses.</li>
+      <li>Nominal cabin leak: 0.10 kg of air per day (assumption: no public figure was found for the reference model). Cabin pressure is held at 101.3 kPa by making up O₂ and N₂: the leak does not show in the pressure but in the makeup flows.</li>
+      <li>Cabin failure: at T+2 d a 0.6 mm hole (assumption, for example a micrometeoroid). Leak with choked orifice flow, discharge coefficient 0.6, air at 22 °C and 101.3 kPa: 3.49 kg of air per day, of which 0.81 kg of O₂ and 2.68 kg of N₂. The hole keeps the same size, so the leak is constant.</li>
+      <li>Autonomy of a gas = reserve / current makeup. Margin = autonomy − time to re-entry, in days. With a constant leak the margin stays constant: it is known at once whether the gas lasts until splashdown. B2 at margin 0 (the gas runs out before re-entry), B1 at half the reference margin.</li>
+      <li>O₂ and N₂ makeup: B2 = the makeup that, kept up from launch, would exhaust the reserve on the last day of tolerance; B1 at half that. They do not take part in the veto: the margins decide.</li>
+      <li>Thermal: degradation of the coolant loop pump from T+5 d. Flow rate −0.8 kg/min per day, return temperature +0.8 °C per day, loop pressure −4 kPa per day; slight secondary effects on avionics, battery and bus current. Illustrative values.</li>
+      <li>Veto: first time a parameter that takes part in the veto exceeds B2. The sequence stops at the veto or at splashdown. What the veto entails (for example switching to safe mode or not performing a manoeuvre) is defined by the application; in this scenario the veto is not triggered.</li>
+      <li>Circular layout: 11 concentric rings (value and time at no return, B2, B1, B0, R, B0, B1, B2, time and value at no return); each parameter has a 10° wedge, from number 1 at the top clockwise, area after area.</li>
+      <li>Area name: along an outer arc covering its six wedges. If at least one parameter of the area exceeds B0, the arc thickens and takes the colour of the worst parameter; otherwise it stays thin and green. The direction of the deviation is already read from the triangles.</li>
+      <li>A single scheme for all parameters, without polygons: the tips of the triangles are never joined. Three common thresholds on each side of the reference R: B0 = physiological variation around the reference, always green (here half of B1, an assumption); B1 = caution; B2 = limit. For the gas margins B0 is three quarters of the reference margin, B1 half, B2 zero.</li>
+      <li>Position: the deviation is mapped onto a common piecewise scale, with B0, B1 and B2 at 1, 2 and 3 units from R; beyond B2 the scale is logarithmic and compressed into the grey band. So rings B0, B1, B2 are the same for all parameters. The position is the radial distance from ring R: outwards if the value rises, towards the centre if it falls (for the gas margins, which can only decrease, always towards the centre). The triangle is right-angled, with the right angle on ring R: the base is tangent to the ring and has the same length (4.5 mm) inside and outside, the radial leg is the deviation. So the same deviation draws the same triangle outwards and towards the centre, even though the outer wedges are wider.</li>
+      <li>Colours: green up to B1, orange between B1 and B2, red beyond B2. Rule: triangles within B0 (physiological variation) are light green, so the centre stays calm and full green indicates a variation beyond the physiological one. The checkbox next to the controls is kept only for comparison with full green.</li>
+      <li>Bold graphics (operational chessboard): each wedge is a square. The square of a parameter beyond B1 is coloured in full, orange or red, from the number to the area arc; its number becomes larger and bold, and the triangle gets a dark outline. Rings B1 and B2 become solid lines, B0 stays dashed and faint; the numbers of parameters within norms turn grey. What is normal steps back, the problem is seen without searching for it. The “bold graphics” checkbox restores the previous graphics, for comparison.</li>
+      <li>Circles in the rings of time and value at no return, only for parameters beyond B1 and on the same side as the triangle (inner rings if the value falls, outer if it rises): the estimated time to the point of no return and the value of the parameter at that point (B2 in the direction of the drift; 0 d for the gas margins). Time to no return = (B2 − current deviation) / slope of the deviation over the last 12 hours, counting only the frames in which the deviation is beyond B0: a sudden jump, such as the hole opening, is not mistaken for a drift. The gas margins always show their circles, even when the triangle is green, because the critical resource must be seen at once. If the deviation is not growing, the point of no return is not getting closer: for the gas parameters the dashed circle then shows the time until the gas runs out at the current consumption (autonomy), and the table says how many days after re-entry that falls; for the other parameters “∞” is shown. “past” if B2 has already been exceeded. The time circle fills like a dial: full when 0 days are left, empty from 2 days upwards.</li>
+      <li><b>Control grid.</b> One row per functional area, one column per parameter; battleship coordinates, letter of the area and number of the parameter (B is skipped because B0, B1 and B2 are the thresholds, and I because it is confused with 1). Each cell is divided into six stripes around the central line R: three on the left for a falling value, three on the right for a rising value, up to B0, B1 and B2, on the same piecewise common scale as the circular scheme. Colours: light green within B0, grass green up to B1, light orange up to B2, carmine red beyond B2; grey hatching for an uncertain measurement or an invalid instrument (doubt), which does not occur in this scenario. A double white arrow when the deviation is at least twice B2. Beyond B1 the coordinate is enlarged in a box of the level colour, and the area name takes the colour of its worst parameter. In the cell: time to no return (≈, an estimate) and value at no return; "out in" is the time until the gas runs out at the current consumption.</li>
+      <li><b>Coded frame.</b> 9 bits per parameter: level (2 bits: within B1, beyond B1, beyond B2, uncertain measurement), direction (1 bit) and normalised deviation (6 bits, step 1/15 of a stripe); at the head, the minutes since launch and the number of parameters. Names, units and thresholds are not transmitted: they are in the design table, identical on board and on the ground.</li>
+      <li><b>Knowledge of the sensors.</b> The domain mathematics must be designed starting from the known behaviour of each sensor, that is, whether its noise is frequent, rare or appears only in certain situations (at submersion, with dust, in the cold, during a manoeuvre). On this depend B0, the minimum time a parameter must move before it is considered to be moving, the coherence groups and the alternative confirming instrument. A noisy sensor treated as reliable generates false doubts; a reliable sensor treated as noisy hides a real failure.</li>
+      <li><b>Store the log file.</b> Saves the whole sequence: for each frame the two figures, the table of values, the time, the coded frame and the SHA-256 fingerprint of its data, in a single HTML file that opens in any browser without programs, plus the same data in a JSON file.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+// MODEL START
+const AREE=['Cabin environment','Energy','Thermal','Propulsion','Navigation and attitude','Communications'];
+const CREW=0,O2MET=0.84,TMIS=9+(1+32/60+15/3600)/24,TOL=1,O2_0=90,N2_0=30,FO2=0.233,FN2=0.767,LEAK0=0.10,TLEAK=2,DHOLE=0.6,CD=0.6;
+const LEAKH=(()=>{const g=1.4,R=287.05,T=295,p=101300,A=Math.PI*Math.pow(DHOLE/2e3,2);return CD*A*p*Math.sqrt(g/(R*T))*Math.pow(2/(g+1),(g+1)/(2*(g-1)))*86400})();
+function leak(t){return LEAK0+(t>=TLEAK?LEAKH:0)}
+function rO2(t){return CREW*O2MET+FO2*leak(t)}
+function rN2(t){return FN2*leak(t)}
+function integ(fn,t){const a=Math.min(t,TLEAK),b=Math.max(0,t-TLEAK);return fn(0)*a+(t>TLEAK?fn(TLEAK)*b:0)}
+function resO2(t){return O2_0-integ(rO2,t)}
+function resN2(t){return N2_0-integ(rN2,t)}
+function tRet(t){return TMIS+TOL-t}
+function margO2(t){return resO2(t)/rO2(t)-tRet(t)}
+function margN2(t){return resN2(t)/rN2(t)-tRet(t)}
+const MREF_O2=margO2(0),MREF_N2=margN2(0);
+const B2O2=O2_0/(TMIS+TOL)-rO2(0),B2N2=N2_0/(TMIS+TOL)-rN2(0);
+const Z=t=>Math.max(0,t),TH=5;
+const P=[
+ {a:0,n:'Cabin pressure',u:'kPa',rif:101.3,b1:1.0,b2:2.5,m:'dev',d:1,f:t=>101.3},
+ {a:0,n:'Cabin pO₂',u:'kPa',rif:21.3,b1:1.0,b2:2.0,m:'dev',d:1,f:t=>21.3},
+ {a:0,n:'O₂ makeup',u:'kg/d',rif:rO2(0),b1:B2O2/2,b2:B2O2,m:'dev',d:2,f:rO2,nv:true},
+ {a:0,n:'O₂ margin',u:'d',rif:MREF_O2,m:'mar',d:2,f:margO2,ref:MREF_O2},
+ {a:0,n:'N₂ makeup',u:'kg/d',rif:rN2(0),b1:B2N2/2,b2:B2N2,m:'dev',d:3,f:rN2,nv:true},
+ {a:0,n:'N₂ margin',u:'d',rif:MREF_N2,m:'mar',d:2,f:margN2,ref:MREF_N2},
+ {a:1,n:'Bus voltage',u:'V',rif:120,b1:2,b2:5,m:'dev',d:1,f:t=>120},
+ {a:1,n:'Bus current',u:'A',rif:40,b1:6,b2:12,m:'dev',d:1,f:t=>40+0.4*Z(t-TH)},
+ {a:1,n:'State of charge',u:'%',rif:90,b1:10,b2:25,m:'dev',d:1,f:t=>90},
+ {a:1,n:'Solar array power',u:'kW',rif:11,b1:1.5,b2:3,m:'dev',d:1,f:t=>11},
+ {a:1,n:'Battery temp.',u:'°C',rif:20,b1:8,b2:15,m:'dev',d:1,f:t=>20+0.4*Z(t-TH)},
+ {a:1,n:'Battery current',u:'A',rif:0,b1:10,b2:20,m:'dev',d:1,f:t=>0},
+ {a:2,n:'Loop pressure',u:'kPa',rif:300,b1:15,b2:40,m:'dev',d:1,f:t=>300-4*Z(t-TH)},
+ {a:2,n:'Loop flow rate',u:'kg/min',rif:20,b1:2,b2:5,m:'dev',d:2,f:t=>20-0.8*Z(t-TH)},
+ {a:2,n:'Supply temp.',u:'°C',rif:18,b1:3,b2:6,m:'dev',d:1,f:t=>18},
+ {a:2,n:'Return temp.',u:'°C',rif:28,b1:3,b2:6,m:'dev',d:2,f:t=>28+0.8*Z(t-TH)},
+ {a:2,n:'Avionics temp.',u:'°C',rif:35,b1:8,b2:15,m:'dev',d:1,f:t=>35+0.7*Z(t-TH)},
+ {a:2,n:'Radiator temp.',u:'°C',rif:5,b1:10,b2:20,m:'dev',d:1,f:t=>5},
+ {a:3,n:'Oxidiser press.',u:'bar',rif:15,b1:0.8,b2:2,m:'dev',d:2,f:t=>15},
+ {a:3,n:'Fuel press.',u:'bar',rif:15,b1:0.8,b2:2,m:'dev',d:2,f:t=>15},
+ {a:3,n:'Line temp.',u:'°C',rif:20,b1:5,b2:10,m:'dev',d:1,f:t=>20},
+ {a:3,n:'Remaining propellant',u:'%',rif:64,b1:5,b2:15,m:'dev',d:1,f:t=>64},
+ {a:3,n:'Helium pressure',u:'bar',rif:220,b1:10,b2:25,m:'dev',d:0,f:t=>220},
+ {a:3,n:'Remaining delta-v',u:'m/s',rif:1240,b1:50,b2:150,m:'dev',d:0,f:t=>1240},
+ {a:4,n:'Roll error',u:'°',rif:0,b1:0.5,b2:1.5,m:'max',d:2,f:t=>0},
+ {a:4,n:'Pitch error',u:'°',rif:0,b1:0.5,b2:1.5,m:'max',d:2,f:t=>0},
+ {a:4,n:'Yaw error',u:'°',rif:0,b1:0.5,b2:1.5,m:'max',d:2,f:t=>0},
+ {a:4,n:'Angular rate',u:'°/s',rif:0,b1:0.2,b2:0.5,m:'max',d:2,f:t=>0},
+ {a:4,n:'Position error',u:'km',rif:0,b1:1,b2:3,m:'max',d:1,f:t=>0},
+ {a:4,n:'Age of last fix',u:'s',rif:0,b1:60,b2:180,m:'max',d:0,f:t=>0},
+ {a:5,n:'Signal level',u:'dBm',rif:-100,b1:3,b2:8,m:'dev',d:1,f:t=>-100},
+ {a:5,n:'Link delay',u:'s',rif:1.3,b1:0.5,b2:1.5,m:'dev',d:2,f:t=>1.3},
+ {a:5,n:'Packets lost',u:'%',rif:0,b1:1,b2:3,m:'max',d:1,f:t=>0},
+ {a:5,n:'Transponder temp.',u:'°C',rif:30,b1:8,b2:15,m:'dev',d:1,f:t=>30},
+ {a:5,n:'Data rate',u:'kbit/s',rif:2000,b1:300,b2:800,m:'dev',d:0,f:t=>2000},
+ {a:5,n:'Time since contact',u:'s',rif:0,b1:30,b2:120,m:'max',d:0,f:t=>0}
+];
+const IMO=3,IMN=5,WIND=0.5,STEP=2/24;
+function err(i,v){return P[i].m==='dev'?v-P[i].rif:v}
+function level(i,v){const p=P[i];
+ if(p.m==='mar')return v<=0?'r':(v<=p.ref/2?'a':'v');
+ const e=Math.abs(err(i,v));return e>p.b2?'r':(e>p.b1?'a':'v')}
+function norm(i,v){const p=P[i];if(p.m==='mar')return -(p.ref-v)/p.ref;return err(i,v)/p.b2}
+function gvis(a){return a<=1?a:1+Math.log(a)}
+function crossT(i){const p=P[i],out=[];
+ const lims=p.m==='mar'?[['a',p.ref/2],['r',0]]:[['a',p.b1],['r',p.b2]];
+ const ok=(t,L)=>p.m==='mar'?p.f(t)<=L:Math.abs(err(i,p.f(t)))>L;
+ for(const [lv,L] of lims){if(ok(0,L)||!ok(TMIS,L))continue;let lo=0,hi=TMIS;
+  for(let k=0;k<80;k++){const mid=(lo+hi)/2;if(ok(mid,L))hi=mid;else lo=mid}out.push({i,lv,t:hi})}
+ return out}
+const ALLX=P.flatMap((_,i)=>crossT(i)).sort((a,b)=>a.t-b.t);
+const VETO=ALLX.find(c=>c.lv==='r'&&!P[c.i].nv);const TEND=VETO?VETO.t:TMIS;
+function frameAt(t){const v=P.map(p=>p.f(t)),L=v.map((x,i)=>level(i,x)),N=v.map((x,i)=>norm(i,x));
+ return {t,v,L,N,leak:leak(t),rO2:rO2(t),rN2:rN2(t),resO2:resO2(t),resN2:resN2(t),tRet:tRet(t)}}
+function buildFrames(){const ts=new Set();for(let k=0;k*STEP<TEND-1e-9;k++)ts.add(+(k*STEP).toFixed(9));
+ ts.add(TLEAK);ALLX.filter(c=>c.t<=TEND).forEach(c=>ts.add(c.t));ts.add(TEND);
+ return [...ts].sort((a,b)=>a-b).map(frameAt)}
+function tToLim(frames,i,k){const fr=frames[k],p=P[i];
+ if(p.m==='mar')return {kind:'mar',v:fr.v[i]};
+ if(fr.L[i]!=='a')return null;
+ const e=x=>Math.abs(err(i,x.v[i]));let n=0,sx=0,sy=0,sxx=0,sxy=0;
+ for(let j=k;j>=0&&fr.t-frames[j].t<=WIND;j--){const x=frames[j].t-fr.t,y=e(frames[j]);n++;sx+=x;sy+=y;sxx+=x*x;sxy+=x*y}
+ if(n<3)return null;const den=n*sxx-sx*sx;if(den===0)return null;const v=(n*sxy-sx*sy)/den;if(v<=1e-9)return null;
+ const T=(p.b2-e(fr))/v;return T>0?{kind:'t',v:T}:null}
+function tstr(d){const m=Math.round(d*1440);const g=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return `T+${g} d ${String(h).padStart(2,'0')}:${String(mi).padStart(2,'0')}`}
+const TDIAL=2;
+function b0(p){return p.m==='mar'?p.ref/4:p.b1/2}
+function exc(i,v){const p=P[i];return p.m==='mar'?Math.max(0,p.ref-v):Math.abs(err(i,v))}
+function sgn(i,v){const p=P[i];if(p.m==='mar')return v<p.ref?-1:0;const e=err(i,v);return e<0?-1:(e>0?1:0)}
+function upos(i,v){const p=P[i],e=exc(i,v),B0=b0(p),B1=p.m==='mar'?p.ref/2:p.b1,B2=p.m==='mar'?p.ref:p.b2;
+ if(e<=B0)return e/B0;if(e<=B1)return 1+(e-B0)/(B1-B0);if(e<=B2)return 2+(e-B1)/(B2-B1);return Math.min(4,3+Math.log(e/B2))}
+function nrVal(i,v){const p=P[i];if(p.m==='mar')return 0;if(p.m==='max')return p.rif+p.b2;return p.rif+(sgn(i,v)||1)*p.b2}
+const GAS={2:'O2',3:'O2',4:'N2',5:'N2'};
+function stab(fr,i){const g=GAS[i];if(g)return {kind:'esa',v:g==='O2'?fr.resO2/fr.rO2:fr.resN2/fr.rN2,gas:g,ret:fr.tRet};return {kind:'stab'}}
+function tanr(frames,i,k){const fr=frames[k],p=P[i],l=fr.L[i];if(l==='v')return p.m==='mar'?stab(fr,i):null;if(l==='r')return {kind:'sup'};
+ const e=x=>exc(i,x.v[i]),B0e=b0(p);let n=0,sx=0,sy=0,sxx=0,sxy=0;
+ for(let j=k;j>=0&&fr.t-frames[j].t<=WIND&&e(frames[j])>B0e;j--){const x=frames[j].t-fr.t,y=e(frames[j]);n++;sx+=x;sy+=y;sxx+=x*x;sxy+=x*y}
+ if(n<3)return stab(fr,i);const den=n*sxx-sx*sx;if(den===0)return stab(fr,i);const vv=(n*sxy-sx*sy)/den;
+ if(vv<=1e-6)return stab(fr,i);const B2=p.m==='mar'?p.ref:p.b2;const T=(B2-e(fr))/vv;return T>0?{kind:'t',v:T}:{kind:'sup'}}
+// MODEL END
+if(typeof module!=='undefined'){module.exports={b0,exc,sgn,upos,nrVal,tanr,TDIAL,P,ALLX,VETO,TEND,buildFrames,tToLim,tstr,LEAKH,MREF_O2,MREF_N2,B2O2,B2N2,margO2,margN2,resO2,resN2,rO2,rN2,TMIS}}
+else{
+const frames=buildFrames();
+const $=id=>document.getElementById(id);
+const lc=t=>/^[A-Z][a-z]/.test(t)?t.charAt(0).toLowerCase()+t.slice(1):t;
+const fmt=(x,d)=>(Math.abs(x)<5*Math.pow(10,-d-1)?0:x).toFixed(d).replace('-','−');
+const COL={v:'var(--ok)',a:'var(--warn)',r:'var(--bad)'},RANK={v:0,a:1,r:2},NAMEL={v:'within norms',a:'beyond B1',r:'beyond B2'};
+const f1=x=>x.toFixed(1);
+let cur=-1,sel=5,timer=null;
+function lv(fr,i){return fr?fr.L[i]:'v'}
+function worst(fr,k){let w='v';P.forEach((p,i)=>{if(p.a===k&&RANK[lv(fr,i)]>RANK[w])w=lv(fr,i)});return w}
+// CIRCULAR GEOMETRY: 1000 units = 21.5 cm, the width of a 14.1-inch screen in portrait (14.1", 4:3)
+const SCM=1000/21.5,cm=x=>x*SCM;
+const RNUM=3.9,RNRI=4.6,RTI=5.4,RGI=5.8,U=0.34375,RR=RGI+4*U,RGO=RR+4*U,RTO=8.95,RNRO=9.75,RAR=10.2,RTXT=10.5,RCC=0.35,WTRI=0.45,NSEC=36,DEG=Math.PI/180;
+const RC=cm(RCC),FCIRC=13,FNUM=14,FAREA=16,FB=9.5,FCEN=16;
+let B0LIGHT=true,BOLD=true,NOKEY=false;
+const ANL=['Cabin environment','Energy','Thermal','Propulsion','Navigation and attitude','Communications'];
+function pol(r,a){return [cm(r)*Math.cos(a),cm(r)*Math.sin(a)]}
+function secA(i){return (-90+i*360/NSEC)*DEG}
+function tlab(x){if(!x)return '';if(x.kind==='sup')return 'past';if(x.kind==='stab')return '∞';return x.v<1?Math.round(x.v*24)+'h':(x.v<10?fmt(x.v,1):fmt(x.v,0))+'d'}
+function shortNum(v,d){const a=Math.abs(v);if(a<1e-9)return '0';const dd=a>=100?0:(a>=10?Math.min(d,1):Math.min(d,2));return fmt(v,dd)}
+function dial(cx,cy,x,col){let s=`<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(RC)}" style="fill:var(--panel);stroke:${col}" stroke-width="1.8"${x&&x.kind==='esa'?' stroke-dasharray="3 2"':''}/>`;
+ const r=RC-3;
+ if(x&&(x.kind==='t'||x.kind==='esa')){const f=1-Math.min(x.v,TDIAL)/TDIAL;if(f>0.002){if(f>0.998)s+=`<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}" style="fill:${col};fill-opacity:.28"/>`;else{const a=2*Math.PI*f,x2=cx+r*Math.sin(a),y2=cy-r*Math.cos(a);
+  s+=`<path d="M${f1(cx)} ${f1(cy)} L${f1(cx)} ${f1(cy-r)} A${f1(r)} ${f1(r)} 0 ${f>0.5?1:0} 1 ${f1(x2)} ${f1(y2)} Z" style="fill:${col};fill-opacity:.28"/>`}}}
+ if(x&&x.kind==='sup')s+=`<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}" style="fill:${col};fill-opacity:.28"/>`;
+ return s+`<text class="cv" x="${f1(cx)}" y="${f1(cy)}" text-anchor="middle" dominant-baseline="central">${tlab(x)}</text>`}
+function arcPath(r,a0,a1,rev){const [x0,y0]=pol(r,rev?a1:a0),[x1,y1]=pol(r,rev?a0:a1);return `M${f1(x0)} ${f1(y0)} A${f1(cm(r))} ${f1(cm(r))} 0 ${Math.abs(a1-a0)>Math.PI?1:0} ${rev?0:1} ${f1(x1)} ${f1(y1)}`}
+function wedge(r0,r1,a0,a1){const [ax,ay]=pol(r0,a0),[bx,by]=pol(r1,a0),[cx,cy]=pol(r1,a1),[dx,dy]=pol(r0,a1);
+ return `M${f1(ax)} ${f1(ay)} L${f1(bx)} ${f1(by)} A${f1(cm(r1))} ${f1(cm(r1))} 0 0 1 ${f1(cx)} ${f1(cy)} L${f1(dx)} ${f1(dy)} A${f1(cm(r0))} ${f1(cm(r0))} 0 0 0 ${f1(ax)} ${f1(ay)} Z`}
+// right triangle: right angle on ring R, tangent base of fixed length WTRI, radial leg = deviation (outside if rising, inside if falling)
+function triPts(i,dir,L){const ac=secA(i)+180/NSEC*DEG,a0=ac-(WTRI/2)/RR;const [ax,ay]=pol(RR,a0);
+ const bx=ax+cm(WTRI)*(-Math.sin(a0)),by=ay+cm(WTRI)*Math.cos(a0);const cx=ax+dir*cm(L)*Math.cos(a0),cy=ay+dir*cm(L)*Math.sin(a0);
+ return {ax,ay,bx,by,cx,cy}}
+const KEYITEMS=[
+ {c:(x,y)=>dial(x,y,{kind:'t',v:1},'var(--warn)'),t:'Time left to the point of no return',s:'the circle fills as the time gets shorter'},
+ {c:(x,y)=>dial(x,y,{kind:'esa',v:3.8},'var(--warn)'),t:'Time left until the gas runs out',s:'dashed: at current consumption, when the point of no return is not getting closer'},
+ {c:(x,y)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(RC)}" style="fill:var(--panel);stroke:var(--warn)" stroke-width="1.8"/><text class="cv" x="${f1(x)}" y="${f1(y)}" text-anchor="middle" dominant-baseline="central">0</text>`,t:'Value of the parameter at the point of no return',s:'the unit of measurement is in the table'}];
+const KEYH=196;
+function drawKey(){const y0=cm(10.75)+22,xL=-cm(10.75)+14,xR=30,fs=13,row=46;let k='';
+ k+=`<line x1="${f1(-cm(10.75))}" y1="${f1(y0-10)}" x2="${f1(cm(10.75))}" y2="${f1(y0-10)}" style="stroke:var(--line)" stroke-width="1"/>`;
+ k+=`<text x="${f1(xL)}" y="${f1(y0+8)}" style="font-size:${fs}px;font-weight:600;fill:var(--ink)">What the circles say</text>`;
+ const items=KEYITEMS;
+ items.forEach((it,j)=>{const cy=y0+38+j*row,cx=xL+RC+2;k+=it.c(cx,cy);
+  k+=`<text x="${f1(cx+RC+12)}" y="${f1(cy-7)}" dominant-baseline="central" style="font-size:${fs}px;fill:var(--ink)">${it.t}</text>`;
+  k+=`<text x="${f1(cx+RC+12)}" y="${f1(cy+10)}" dominant-baseline="central" style="font-size:${fs-1.5}px;fill:var(--muted)">${it.s}</text>`});
+ const lines=[['∞','the point of no return is not getting closer'],['past','the point of no return has already been passed'],['towards the centre','the value is falling'],['outwards','the value is rising']];
+ lines.forEach(([a,b],j)=>{const y=y0+30+j*24;k+=`<text x="${xR}" y="${f1(y)}" dominant-baseline="central" style="font-size:${fs}px;fill:var(--muted)"><tspan style="font-weight:600;fill:var(--ink)">${a}</tspan> · ${b}</text>`});
+ const ys=y0+30+4*24+10;k+=`<text x="${xR}" y="${f1(ys)}" dominant-baseline="central" style="font-size:${fs}px;fill:var(--muted)"><tspan style="font-weight:600;fill:var(--ink)">Thresholds</tspan> · R reference · B0 physiological variation</text>`;
+ k+=`<text x="${xR}" y="${f1(ys+20)}" dominant-baseline="central" style="font-size:${fs}px;fill:var(--muted)">B1 caution · B2 limit</text>`;
+ return k}
+function drawFig(fr){const fi=fr?frames.indexOf(fr):-1;let s='',circ='';const occ={in:false,out:false};
+ const svg=$('fig');const H=cm(10.75);svg.setAttribute('viewBox',`${f1(-H)} ${f1(-H)} ${f1(2*H)} ${f1(2*H+(NOKEY?0:KEYH))}`);
+ // grey bands beyond B2
+ s+=`<circle r="${f1(cm(RR+3.5*U))}" style="fill:none;stroke:var(--hatch)" stroke-width="${f1(cm(U))}"/><circle r="${f1(cm(RR-3.5*U))}" style="fill:none;stroke:var(--hatch)" stroke-width="${f1(cm(U))}"/>`;
+ // selection and clickable area
+ P.forEach((p,i)=>{const a0=secA(i),a1=secA(i+1);s+=`<path class="row" data-i="${i}" tabindex="0" role="button" aria-label="${i+1} ${p.n}" d="${wedge(RNUM-0.3,RAR-0.12,a0,a1)}" style="fill:${i===sel&&!BOLD?'var(--sel)':'transparent'}${i===sel&&BOLD?';stroke:var(--ink);stroke-width:1.6;stroke-dasharray:5 3':''}"/>`});
+ if(BOLD&&fr)P.forEach((p,i)=>{const l=fr.L[i];if(l==='v')return;s+=`<path d="${wedge(RNUM-0.4,RAR-0.12,secA(i)+0.4*DEG,secA(i+1)-0.4*DEG)}" style="fill:${COL[l]};fill-opacity:${l==='r'?.22:.15};pointer-events:none"/>`});
+ // threshold rings
+ [1,2,3].forEach(u=>{const c=u===1?'var(--ok)':(u===2?'var(--warn)':'var(--bad)');const op=BOLD?(u===1?.35:.9):(u===1?.55:.7),dash=BOLD&&u>1?'':' stroke-dasharray="3 4"',w=BOLD?(u===1?1:(u===2?1.6:2.2)):1.2;for(const sg of [-1,1])s+=`<circle r="${f1(cm(RR+sg*u*U))}" style="fill:none;stroke:${c};stroke-opacity:${op};pointer-events:none"${dash} stroke-width="${w}"/>`});
+ // area separators
+ for(let k=0;k<6;k++){const a=secA(k*6);const [x0,y0]=pol(RNUM-0.3,a),[x1,y1]=pol(RAR-0.12,a);s+=`<line x1="${f1(x0)}" y1="${f1(y0)}" x2="${f1(x1)}" y2="${f1(y1)}" style="stroke:var(--line);pointer-events:none" stroke-width="1"/>`}
+ // area arcs with the name
+ for(let k=0;k<6;k++){const a0=secA(k*6)+1.2*DEG,a1=secA(k*6+6)-1.2*DEG,am=(a0+a1)/2,bottom=Math.sin(am)>0.2;
+  let act=false,w='v';if(fr)P.forEach((p,i)=>{if(p.a===k&&upos(i,fr.v[i])>1){act=true;if(RANK[fr.L[i]]>RANK[w])w=fr.L[i]}});
+  const col=act?COL[w]:'var(--ok)';
+  s+=`<path d="${arcPath(RAR,a0,a1,false)}" style="fill:none;stroke:${col};pointer-events:none" stroke-width="${act?7:3}" stroke-linecap="round"/>`;
+  s+=`<path id="ap${k}" d="${arcPath(RTXT,a0,a1,bottom)}" fill="none"/>`;
+  s+=`<text class="ah" style="fill:${act?col:'var(--ink)'};font-size:${FAREA}px" dominant-baseline="central"><textPath href="#ap${k}" startOffset="50%" text-anchor="middle">${ANL[k]}</textPath></text>`}
+ // reference R
+ s+=`<circle r="${f1(cm(RR))}" style="fill:none;stroke:var(--ok);pointer-events:none" stroke-width="2.4"/>`;
+ // threshold labels at the top, in the gap between parameters 36 and 1
+ [['B2',-3],['B1',-2],['B0',-1],['R',0],['B0',1],['B1',2],['B2',3]].forEach(([nm,u])=>{s+=`<text class="th" x="0" y="${f1(-cm(RR+u*U))}" text-anchor="middle" dominant-baseline="central" style="font-size:${FB}px;paint-order:stroke;stroke:var(--panel);stroke-width:3px;${u===0?'fill:var(--ink)':''}">${nm}</text>`});
+ P.forEach((p,i)=>{const l=lv(fr,i),v=fr?fr.v[i]:p.rif,ac=secA(i)+180/NSEC*DEG;
+  const [nx,ny]=pol(RNUM,ac);s+=`<text class="num" x="${f1(nx)}" y="${f1(ny)}" text-anchor="middle" dominant-baseline="central" style="font-size:${BOLD&&l!=='v'?FNUM+4:FNUM}px;pointer-events:none;fill:${l==='v'?(BOLD?'var(--muted)':'var(--ink)'):(l==='r'?'var(--bad-text)':COL[l])};font-weight:${l==='v'?400:(BOLD?700:600)}">${i+1}</text>`;
+  const u=fr?upos(i,v):0,dir=fr?sgn(i,v):0;
+  if(u>0.005&&dir!==0){const t=triPts(i,dir,u*U),op=(B0LIGHT&&u<=1)?';fill-opacity:.35':'';
+   s+=`<polygon class="tri" points="${f1(t.ax)},${f1(t.ay)} ${f1(t.bx)},${f1(t.by)} ${f1(t.cx)},${f1(t.cy)}" style="fill:${COL[l]}${op};pointer-events:none${BOLD&&l!=='v'?';stroke:var(--ink);stroke-width:1.2;stroke-linejoin:round':''}"/>`}
+  {const t=triPts(i,1,0);s+=`<circle cx="${f1(t.ax)}" cy="${f1(t.ay)}" r="${BOLD?2.6:3.6}" style="fill:var(--ok);pointer-events:none"/>`}
+  if(fi>=0&&(l!=='v'||p.m==='mar')){const x=tanr(frames,i,fi),cl=COL[l],nr=nrVal(i,v);const IN=dir<0||p.m==='mar';if(i===0||i===P.length-1)occ[IN?'in':'out']=true;
+   const [tx,ty]=pol(IN?RTI:RTO,ac),[qx,qy]=pol(IN?RNRI:RNRO,ac);
+   circ+=`<g class="row" data-i="${i}">`+dial(tx,ty,x,cl);
+   circ+=`<circle cx="${f1(qx)}" cy="${f1(qy)}" r="${f1(RC)}" style="fill:var(--panel);stroke:${cl}" stroke-width="1.8"/><text class="cv" x="${f1(qx)}" y="${f1(qy)}" text-anchor="middle" dominant-baseline="central">${shortNum(nr,p.d)}</text></g>`}});
+ s+=circ;
+ {const t=[['in',RTI,'time to no return'],['in',RNRI,'value at no return'],['out',RTO,'time to no return'],['out',RNRO,'value at no return']];t.forEach(([sd,r,txt])=>{if(occ[sd])return;s+=`<text x="0" y="${f1(-cm(r))}" text-anchor="middle" dominant-baseline="central" style="font-size:10px;font-weight:600;fill:var(--muted);paint-order:stroke;stroke:var(--panel);stroke-width:4px;pointer-events:none">${txt}</text>`})}
+ // centre: time and status
+ const [st,c]=stateOf(fr);const word=!fr?'Reference':(VETO&&fr.t>=TEND-1e-9?'Veto':(fr.t>=TMIS-1e-9?'Splashdown':(AREE.some((_,k)=>worst(fr,k)!=='v')?'Caution':'Within norms')));
+ const bad=fr?AREE.filter((_,k)=>worst(fr,k)!=='v').map(a=>a.toLowerCase()):[];
+ s+=`<text x="0" y="-34" text-anchor="middle" style="font-family:var(--f-mono);font-size:${FCEN}px;font-weight:600;fill:var(--ink)">${fr?tstr(fr.t):'T+0 d 00:00'}</text>`;
+ s+=`<text x="0" y="-8" text-anchor="middle" style="font-size:${FCEN+3}px;font-weight:600;fill:${c}">${word}</text>`;
+ bad.slice(0,3).forEach((a,q)=>{s+=`<text x="0" y="${18+q*18}" text-anchor="middle" style="font-size:${FAREA}px;fill:${c}">${a}</text>`});
+ if(!NOKEY)s+=drawKey();
+ svg.innerHTML=s}
+function drawGsizes(){if(!GDIM)return;const mm=x=>fmt(x/SCM*10,1)+' mm',A=f=>fmt(Math.atan(f*0.7/SCM*10/500)*180/Math.PI*60,0)+'′';
+ const it=[['Grid: total height, names included',fmt(GH/SCM,1)+' cm'],['Cell (width × height)',mm(GDIM[0])+' × '+mm(GDIM[1])],['Stripe',mm(GDIM[0]/6)],['Parameter names',A(GFN)],['Time to no return in the cell',A(GFT)],['Value at no return in the cell',A(GFV)]];
+ $('gsizes').innerHTML=it.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}
+function drawSizes(){const mm=x=>fmt(x*10,1)+' mm',arcmin=h=>fmt(Math.atan(h/500)*180/Math.PI*60,0);
+ const capmm=f=>f/SCM*10*0.7;const sec=r=>r*2*Math.PI/NSEC;
+ const it=[['Scheme diameter','21.5 cm (screen width)'],['Scale unit (B0, B1, B2)',mm(U)],['Width of a wedge on R',mm(sec(RR))],['Wedge on inner / outer B2',mm(sec(RR-3*U))+' / '+mm(sec(RR+3*U))],['Triangle base (same inside and outside)',mm(WTRI)],['No-return circles',mm(2*RCC)+' diameter'],
+  ['Numbers in the circles',`capitals ${fmt(capmm(FCIRC),1)} mm · ${arcmin(capmm(FCIRC))}′ at 50 cm`],['Area names',`${fmt(capmm(FAREA),1)} mm · ${arcmin(capmm(FAREA))}′ at 50 cm`],['Parameter numbers',`${fmt(capmm(FNUM),1)} mm · ${arcmin(capmm(FNUM))}′ at 50 cm`]];
+ $('sizes').innerHTML=it.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}
+function drawStrip(fr){$('strip').innerHTML=AREE.map((a,k)=>{const w=worst(fr,k);const idx=P.map((p,i)=>p.a===k?i:-1).filter(i=>i>=0);
+ const na=idx.filter(i=>lv(fr,i)!=='v').length;
+ const pn=(k===0&&fr)?`<span class="pn">N₂ margin ${fmt(fr.v[IMN],1)} d · O₂ ${fmt(fr.v[IMO],1)} d</span>`:'';
+ return `<div class="chip" style="border-color:${COL[w]}"><span class="an">Area ${k+1} · ${GLET[k]}</span><span class="nm" style="color:${w==='v'?'var(--ink)':COL[w]}">${a}</span><span class="st" style="color:${COL[w]}">${na?na+(na===1?' parameter':' parameters')+' out of norm':'within norms'}</span>${pn}</div>`}).join('')}
+function stateOf(fr){if(!fr)return ['Figure 1: reference, all 36 parameters at their reference values','var(--ok)'];
+ if(VETO&&fr.t>=TEND-1e-9)return [`Veto at ${tstr(TEND)}: ${lc(P[VETO.i].n)} beyond B2. The sequence stops here`,'var(--bad)'];
+ if(fr.t>=TMIS-1e-9)return [`Splashdown at ${tstr(TMIS)}: mission completed. Remaining margin N₂ ${fmt(fr.v[IMN],1)} d, O₂ ${fmt(fr.v[IMO],1)} d`,worst(fr,0)==='v'?'var(--ok)':'var(--warn)'];
+ const ar=AREE.filter((_,k)=>worst(fr,k)!=='v');if(ar.length)return [`Caution: ${ar.length===1?'area':'areas'} ${ar.join(' and ').toLowerCase()} beyond B1. No parameter beyond B2`,'var(--warn)'];
+ return ['All parameters within norms','var(--ok)']}
+function drawDetail(fr){const p=P[sel],v=fr?fr.v[sel]:p.rif,l=lv(fr,sel),fi=fr?frames.indexOf(fr):-1;
+ $('dtitle').textContent=`${sel+1} · ${p.n} · ${AREE[p.a]}`;
+ const T=fi>=0?tanr(frames,sel,fi):null,TL=(x=>!x?'—':(x.kind==='sup'?'exceeded':(x.kind==='stab'?'stable, not approaching':(x.kind==='esa'?`${x.gas==='O2'?'O₂':'N₂'} runs out in ${fmt(x.v,1)} d (${fmt(x.v-x.ret,1)} d after re-entry)`:(x.v<1?Math.round(x.v*24)+' h':fmt(x.v,1)+' d')))));
+ const it=[['Value',fmt(v,p.d)+' '+p.u],['Reference',fmt(p.rif,p.d)+' '+p.u],
+  ['B1',p.m==='mar'?fmt(p.ref/2,1)+' d (half the reference)':(p.m==='dev'?'±':'')+fmt(p.b1,p.d)+' '+p.u],['B2',p.m==='mar'?'0 d (the gas runs out before re-entry)':(p.m==='dev'?'±':'')+fmt(p.b2,p.d)+' '+p.u],
+  ['B0 (physiological variation)',p.m==='mar'?fmt(p.ref*0.75,1)+' d':(p.m==='dev'?'±':'')+fmt(b0(p),p.d)+' '+p.u],['Status',NAMEL[l]],['Time to no return',TL(T)],['Value at no return',fmt(nrVal(sel,v),p.d)+' '+p.u]];
+ $('detail').innerHTML=it.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}
+const EVENTS=[{t:-0.5,txt:`${tstr(0)} · Figure 1, reference at launch`},{t:TLEAK-1e-9,txt:`${tstr(TLEAK)} · 0.6 mm hole in the cabin: air leak ${fmt(LEAKH,2)} kg/d`},{t:TH-1e-9,txt:`${tstr(TH)} · start of coolant loop pump degradation (below B1)`}]
+ .concat(ALLX.filter(c=>c.t<=TEND+1e-9).map(c=>({t:c.t,txt:`${tstr(c.t)} · ${c.i+1} ${lc(P[c.i].n)} beyond ${c.lv==='a'?'B1':'B2'}${VETO&&c.t>=TEND-1e-9?': veto':''}`})))
+ .concat(VETO?[]:[{t:TMIS,txt:`${tstr(TMIS)} · splashdown`}]).sort((a,b)=>a.t-b.t);
+function drawEvents(fr){const t=fr?fr.t:-1;$('events').innerHTML=EVENTS.map(e=>`<li class="${e.t<=t+1e-6?'now':''}">${e.txt}</li>`).join('')}
+function drawGas(fr){const t=fr?fr.t:0,f=fr||frameAt(0);
+ const it=[['Mission day',fr?`${Math.floor(t)+1} of 10 (${fmt(t,2)} d elapsed)`:'launch'],['Metabolic O₂ consumption','none: nobody breathes on board'],
+  ['Air leak',`${fmt(f.leak,2)} kg/d`],['O₂ makeup',`${fmt(f.rO2,2)} kg/d (${fmt(f.rO2/24,3)} kg/h)`],['N₂ makeup',`${fmt(f.rN2,2)} kg/d`],
+  ['O₂ reserve',`${fmt(f.resO2,1)} kg of 90`],['N₂ reserve',`${fmt(f.resN2,1)} kg of 30`],
+  ['O₂ autonomy',`${fmt(f.resO2/f.rO2,1)} d`],['N₂ autonomy',`${fmt(f.resN2/f.rN2,1)} d`],['Time to re-entry',`${fmt(f.tRet,2)} d (with 1 d tolerance)`]];
+ $('gas').innerHTML=it.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}
+function limStr(p,b){if(p.m==='mar')return b===1?fmt(p.ref/2,1)+' d':'0 d';return (p.m==='dev'?'±':'')+fmt(b===1?p.b1:p.b2,p.d)}
+function drawTable(fr){const fi=fr?frames.indexOf(fr):-1;
+ let h=`<thead><tr><th>No.</th><th>Parameter</th><th>Value</th><th>Reference</th><th>B1</th><th>B2</th><th>Status</th><th>Time to no return</th><th>Value at no return</th></tr></thead><tbody>`;
+ AREE.forEach((a,k)=>{const w=worst(fr,k);h+=`<tr class="grp"><td colspan="9" style="color:${COL[w]}">${k+1} · ${a}</td></tr>`;
+  P.forEach((p,i)=>{if(p.a!==k)return;const v=fr?fr.v[i]:p.rif,l=lv(fr,i);let T='—';
+   let NR='—';if(fi>=0&&(l!=='v'||p.m==='mar')){const x=tanr(frames,i,fi);T=x.kind==='sup'?'exceeded':(x.kind==='stab'?'stable, not approaching':(x.kind==='esa'?`${x.gas==='O2'?'O₂':'N₂'} runs out in ${fmt(x.v,1)} d (${fmt(x.v-x.ret,1)} d after re-entry)`:(x.v<1?Math.round(x.v*24)+' h':fmt(x.v,1)+' d')));NR=fmt(nrVal(i,v),p.d)+' '+p.u}
+   h+=`<tr><td class="n">${i+1} · ${gcoord(i)}</td><td>${p.n}</td><td class="s-${l}" style="font-weight:600">${fmt(v,p.d)} ${p.u}</td><td class="lim">${fmt(p.rif,p.d)}</td><td class="lim">${limStr(p,1)}</td><td class="lim">${limStr(p,2)}</td><td class="s-${l}">${NAMEL[l]}</td><td>${T}</td><td>${NR}</td></tr>`})});
+ $('tab').innerHTML=h+'</tbody>';
+ $('ttitle').textContent=fr?`Frame table · ${tstr(fr.t)} · frame ${fi+1} of ${frames.length}`:'Table of Figure 1 · reference at launch'}
+
+function barSpec(i){const p=P[i];
+ if(p.m==='mar')return {lo:0,hi:p.ref*1.15,ref:p.ref,ticks:[[p.ref/2,'warn'],[0,'bad']]};
+ if(p.m==='max')return {lo:0,hi:p.b2*1.3,ref:0,ticks:[[p.b1,'warn'],[p.b2,'bad']]};
+ return {lo:p.rif-1.3*p.b2,hi:p.rif+1.3*p.b2,ref:p.rif,ticks:[[p.rif-p.b1,'warn'],[p.rif+p.b1,'warn'],[p.rif-p.b2,'bad'],[p.rif+p.b2,'bad']]}}
+let BARV=false;
+function drawBars(fr){const pc=(s,x)=>Math.max(0,Math.min(100,(x-s.lo)/(s.hi-s.lo)*100));
+ const groups=AREE.map((a,k)=>({name:a,rows:P.map((p,i)=>({p,i})).filter(o=>o.p.a===k).map(({p,i})=>{const v=fr?fr.v[i]:p.rif;return {i,n:p.n,v,l:lv(fr,i),s:barSpec(i),sv:fmt(v,p.d)+' '+p.u,svs:fmt(v,p.d),ref:true}})}));
+ const tk=(s,o)=>s.ticks.map(([x,c])=>`<span class="${o?'vtick':'btick'}" style="${o?'bottom':'left'}:${f1(pc(s,x))}%;background:var(--${c==='warn'?'warn':'bad'})"></span>`).join('');
+ const rf=(r,o)=>r.ref?`<span class="${o?'vtick':'btick'}" style="${o?'bottom':'left'}:${f1(pc(r.s,r.s.ref))}%;background:var(--ok);${o?'height:3px':'width:3px'}"></span>`:'';
+ const col=r=>r.l==='v'?'var(--ink)':COL[r.l];
+ $('bars').innerHTML=groups.map(g=>`<div class="bgrp"><h3>${g.name}</h3>`+(BARV?
+  `<div class="vb">`+g.rows.map(r=>`<div class="vcol"><span class="vval" style="color:${col(r)}">${r.svs}</span><span class="vtrack"><span class="vfill" style="height:${f1(pc(r.s,r.v))}%;background:${COL[r.l]};opacity:.85"></span>${tk(r.s,1)}${rf(r,1)}</span><span class="vnum">${r.i+1}</span><span class="vname">${r.n}</span></div>`).join('')+`</div>`:
+  g.rows.map(r=>`<div class="brow"><span class="bn">${r.i+1}</span><span>${r.n}</span><span class="btrack"><span class="bfill" style="width:${f1(pc(r.s,r.v))}%;background:${COL[r.l]};opacity:.85"></span>${tk(r.s,0)}${rf(r,0)}</span><span class="bval" style="color:${col(r)}">${r.sv}</span></div>`).join(''))+'</div>').join('')}
+function setBars(m){if(m===true)m='v';if(m===false)m='h';BARV=m==='v';$('bh').setAttribute('aria-pressed',String(m==='h'));$('bc').setAttribute('aria-pressed',String(m==='c'));$('bv').setAttribute('aria-pressed',String(m==='v'));const b=$('bars');b.style.gridTemplateColumns=m==='v'?'repeat(auto-fit,minmax(260px,1fr))':(m==='c'?'1fr':'');b.style.maxWidth=m==='c'?'620px':'';render()}
+function render(){const fr=cur<0?null:frames[cur];drawFig(fr);drawGrid(fr);drawGsizes();drawBars(fr);drawStrip(fr);drawGas(fr);
+ const [st,c]=stateOf(fr);const el=$('state');el.textContent=st;el.style.borderColor=c;el.style.color=c;
+ drawDetail(fr);drawEvents(fr);drawTable(fr);
+ $('readout').innerHTML=fr?`<b>${tstr(fr.t)}</b> · frame ${cur+1} of ${frames.length}`:'<b>Figure 1</b> · reference';$('frame').value=cur}
+// CONTROL GRID — same mathematics and same frame as the circular scheme.
+// Battleship coordinates: letter of the area (B and I skipped) + number of the parameter.
+const GLET='ACDEFGHJKL';
+// light green (within B0), grass green (up to B1), light orange (up to B2), carmine red (beyond B2), grey (uncertain measurement / invalid instrument)
+const GCELL={vl:'#D4EDBC',v:'#5BAA3C',a:'#FFB45A',r:'#A0102A',g:'#B8C0C6'},GTXC={a:'#B35F00',r:'#A0102A',g:'#4A555E'};
+const GFN=15.5,GFT=17,GFV=16,GLH=21,GTOPB=22,GCH=92,GGX=180,GNA=6,GNR=6;
+const GRANK={v:0,g:1,a:2,r:3};
+let GDIM=null,GH=0;
+function gesc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function gfmtv(x,p){const d=Math.abs(x)>=100?0:(Math.abs(x)>=10?1:(p.d>2?2:p.d));return fmt(x,d)}
+function gtlab(x){if(!x)return '';if(x.kind==='sup')return 'exceeded';if(x.kind==='stab')return '∞';const v=x.v;if(x.kind==='esa')return 'out in '+(v<10?fmt(v,1):fmt(v,0))+' d';return '≈ '+(v<1?Math.round(v*24)+' h':(v<10?fmt(v,1):fmt(v,0))+' d')}
+function gidx(a,r){const l=P.map((p,i)=>i).filter(i=>P[i].a===a);return l[r]}
+// coordinate of parameter i
+function gcoord(i){const a=P[i].a;return GLET[a]+(P.map((p,j)=>j).filter(j=>P[j].a===a).indexOf(i)+1)}
+// fr = frame (null = Figure 1, reference), fi = frame index
+function ginfo(fr,fi,i){const p=P[i];if(!fr)return {L:'v',u:0,sg:1,name:p.n,t:'',val:''};
+ const v=fr.v[i],L=fr.L[i],u=upos(i,v),sg=sgn(i,v)||1;const show=L!=='v'||p.m==='mar';
+ const T=show&&L!=='g'?tanr(frames,i,fi):null;
+ return {L,u,sg,name:p.n,t:L==='g'?'doubt':(show?gtlab(T):''),val:L==='g'?'uncertain':(show?gfmtv(nrVal(i,v),p)+(p.u?' '+p.u:''):'')}}
+function gworstA(fr,fi,a){let w='v';for(let r=0;r<GNR;r++){const k=gidx(a,r);if(k===undefined)continue;const l=ginfo(fr,fi,k).L;if(GRANK[l]>GRANK[w])w=l}return w}
+const GDEFS='<defs><style>.m{font-family:"IBM Plex Mono",ui-monospace,monospace}</style><pattern id="ghatch" patternUnits="userSpaceOnUse" width="10" height="10" patternTransform="rotate(45)"><rect width="10" height="10" fill="#B8C0C6"/><rect width="3" height="10" fill="#fff" opacity=".55"/></pattern></defs>';
+function drawGrid(fr){const fi=fr?frames.indexOf(fr):-1;let o=GDEFS;
+ const t=(x,y,s,a,ex='')=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${a}" ${ex}>${gesc(s)}</text>`;
+ // list of names above the grid: three areas per band, two bands
+ const per=3,GW=1000/per;let y=0;
+ for(let band=0;band<2;band++){const y0=y;
+  for(let c=0;c<per;c++){const a=band*per+c,x=c*GW+6;const worst=gworstA(fr,fi,a);
+   o+=`<rect x="${x-6}" y="${y0+2}" width="5" height="22" fill="${worst==='v'?GCELL.v:GCELL[worst]}"/>`+t(x+4,y0+19,`${GLET[a]} · ${AREE[a]}`,'start','font-size="16" font-weight="600" fill="#18232C"');
+   for(let r=0;r<GNR;r++){const k=gidx(a,r);if(k===undefined)continue;const I=ginfo(fr,fi,k),b=I.L!=='v';const yy=y0+30+(r+1)*GLH;
+    o+=t(x+34,yy,GLET[a]+(r+1),'end',`font-size="${GFN}" class="m" ${b?`font-weight="700" fill="${GTXC[I.L]}"`:'fill="#5D6B75"'}`)+t(x+42,yy,I.name,'start',`font-size="${GFN}" ${b?`font-weight="600" fill="${GTXC[I.L]}"`:'fill="#18232C"'}`)}}
+  y=y0+30+GNR*GLH+18;if(band===0)o+=`<line x1="0" y1="${y-8}" x2="1000" y2="${y-8}" stroke="#C9D1D6"/>`}
+ const GY=y+84,CWd=(1000-GGX)/GNR,CHt=GCH;
+ o+=t(GGX-12,GY-34,'Function ↓','end','font-size="15" font-weight="600" fill="#5D6B75"')+t(GGX-12,GY-12,'Parameter no. →','end','font-size="15" font-weight="600" fill="#5D6B75"');
+ o+=t(500,GY-62,'In the cell: left of the centre the value falls, right of it the value rises; stripes up to B0, B1 and B2','middle','font-size="16" fill="#5D6B75"');
+ for(let r=0;r<GNR;r++)o+=t(GGX+(r+.5)*CWd,GY-12,String(r+1),'middle','font-size="18" class="m" font-weight="600" fill="#5D6B75"');
+ const wrap=(s,mx)=>{const ws=s.split(' ');let L=[''];ws.forEach(w=>{const q=L[L.length-1];if(q&&(q+' '+w).length>mx&&w!=='·')L.push(w);else L[L.length-1]=q?q+' '+w:w});return L};
+ for(let a=0;a<GNA;a++){const L=wrap(`${GLET[a]} · ${AREE[a]}`,Math.floor((GGX-16)/9.4)),yc=GY+(a+.5)*CHt+6,wc=gworstA(fr,fi,a);
+  L.forEach((s,k)=>{o+=t(GGX-12,yc+(k-(L.length-1)/2)*20,s,'end',`font-size="17" font-weight="700" fill="${wc==='v'?'#18232C':GTXC[wc]}"`)})}
+ GDIM=[CWd-12,CHt-GTOPB-6];
+ for(let a=0;a<GNA;a++)for(let r=0;r<GNR;r++){const k=gidx(a,r),x=GGX+r*CWd,yy=GY+a*CHt;
+  if(k===undefined){o+=`<rect x="${(x+6).toFixed(1)}" y="${yy+GTOPB}" width="${(CWd-12).toFixed(1)}" height="${CHt-GTOPB-6}" fill="none" stroke="#C3CBD1" stroke-width="1.2" stroke-dasharray="5 4"/>`;continue}
+  const I=ginfo(fr,fi,k);const lv=I.L==='v'?(I.u<=1?'vl':'v'):I.L;
+  const x0=x+6,w=CWd-12,y1=yy+GTOPB,h=CHt-GTOPB-6,sw=w/6,cx=x0+w/2;
+  o+=`<rect x="${x0.toFixed(1)}" y="${y1}" width="${w.toFixed(1)}" height="${h}" fill="#F6F8F9"/>`;
+  if(I.L==='g'){// uncertain measurement or invalid instrument: grey hatched cell, no bar
+   o+=`<rect x="${x0.toFixed(1)}" y="${y1}" width="${w.toFixed(1)}" height="${h}" fill="url(#ghatch)"/>`}
+  else if(I.u>0.02){const kk=Math.min(I.u,3),len=kk*sw,col=I.u>3?GCELL.r:GCELL[lv];const fx=I.sg>0?cx:cx-len;
+   o+=`<rect x="${fx.toFixed(1)}" y="${y1}" width="${len.toFixed(1)}" height="${h}" fill="${col}"/>`;
+   if(I.u>=3+Math.LN2){const ex=I.sg>0?x0+w-4:x0+4,dx=I.sg>0?-1:1,cy=y1+9;let pth='';for(const q of [0,9])pth+=`M${(ex+dx*(q+8)).toFixed(1)} ${cy-6} L${(ex+dx*q).toFixed(1)} ${cy} L${(ex+dx*(q+8)).toFixed(1)} ${cy+6} `;
+    o+=`<path d="${pth}" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`}}
+  if(I.L!=='g'){const vl=qs=>qs.map(q=>`M${(x0+q*sw).toFixed(1)} ${y1}v${h}`).join('');
+   o+=`<path d="${vl([2,4])}" stroke="#AEB8BF" stroke-width=".8" stroke-dasharray="3 3" opacity=".6"/><path d="${vl([1,5])}" stroke="#F2A04A" stroke-width="1" opacity=".6"/>`;
+   o+=`<line x1="${cx.toFixed(1)}" y1="${y1}" x2="${cx.toFixed(1)}" y2="${y1+h}" stroke="#5A6670" stroke-width="1.4"/>`}
+  o+=`<rect x="${x0.toFixed(1)}" y="${y1}" width="${w.toFixed(1)}" height="${h}" fill="none" stroke="#1F2A33" stroke-width="3" shape-rendering="crispEdges"/>`;
+  const al=I.L!=='v',cs=GLET[a]+(r+1);
+  if(al){const bw=cs.length*8.6+8;o+=`<rect x="${x0.toFixed(1)}" y="${yy+1}" width="${bw.toFixed(1)}" height="18" rx="3" fill="#fff" stroke="${GTXC[I.L]}" stroke-width="1.5"/>`+t(x0+bw/2,yy+14.5,cs,'middle',`font-size="14" class="m" font-weight="700" fill="${GTXC[I.L]}"`)}
+  else o+=t(x0+2,yy+15,cs,'start','font-size="13" class="m" fill="#5A6670"');
+  if(I.t){const halo='paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round"';
+   const fit=(s,f)=>Math.min(f,(w-8)/(s.length*0.6)).toFixed(1);const tY=y1+h/2+2,vY=tY+19;
+   o+=t(cx,tY,I.t,'middle',`font-size="${fit(I.t,GFT)}" class="m" font-weight="700" fill="#18232C" ${halo}`)+t(cx,vY,I.val,'middle',`font-size="${fit(I.val,GFV)}" class="m" fill="#18232C" ${halo}`)}}
+ GH=GY+GNA*CHt+10;
+ const svg=$('gfig');svg.setAttribute('viewBox',`0 0 1000 ${GH}`);svg.innerHTML=o}
+// CODED FRAME: 9 bits per parameter = level (2 bits: 0 within B1, 1 beyond B1, 2 beyond B2, 3 uncertain measurement), direction (1 bit), deviation u in 6 bits (step 1/15 of a stripe).
+// Header: minutes since launch (16 bits) and number of parameters (8 bits). Names, units and thresholds are in the design table, identical on board and on the ground.
+const GLVC={v:0,a:1,r:2,g:3},GLVD=['v','a','r','g'];
+function gencode(fr){const bits=[];const put=(v,n)=>{for(let k=n-1;k>=0;k--)bits.push((v>>k)&1)};
+ put(fr?Math.round(fr.t*1440):0,16);put(P.length,8);
+ P.forEach((p,i)=>{const L=fr?fr.L[i]:'v',u=fr?upos(i,fr.v[i]):0,sg=fr?sgn(i,fr.v[i]):0;put(GLVC[L],2);put(sg<0?1:0,1);put(Math.min(63,Math.round(u*15)),6)});
+ while(bits.length%8)bits.push(0);const by=new Uint8Array(bits.length/8);for(let k=0;k<by.length;k++){let v=0;for(let j=0;j<8;j++)v=v<<1|bits[k*8+j];by[k]=v}return by}
+function gdecode(by){let pos=0;const get=n=>{let v=0;for(let k=0;k<n;k++){v=v<<1|((by[pos>>3]>>(7-(pos&7)))&1);pos++}return v};
+ const min=get(16),n=get(8),Q=[];for(let i=0;i<n;i++){const L=GLVD[get(2)],sg=get(1)?-1:1,u=get(6)/15;Q.push({L,sg,u})}return {min,Q}}
+const ghex=by=>[...by].map(b=>b.toString(16).padStart(2,'0')).join(' ');
+
+drawSizes();
+$('frame').max=frames.length-1;
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Play'}
+function start(){if(cur>=frames.length-1)cur=-1;timer=setInterval(()=>{cur++;render();if(cur>=frames.length-1)stop()},+$('speed').value);$('play').textContent='Pause'}
+$('b0l').addEventListener('change',e=>{B0LIGHT=e.target.checked;render()});
+$('bold').addEventListener('change',e=>{BOLD=e.target.checked;render()});
+$('play').addEventListener('click',()=>timer?stop():start());
+$('speed').addEventListener('change',()=>{if(timer){stop();start()}});
+$('frame').addEventListener('input',e=>{cur=+e.target.value;render()});
+$('bh').addEventListener('click',()=>setBars(false));$('bv').addEventListener('click',()=>setBars(true));
+function pick(e){const g=e.target.closest('.row');if(g){sel=+g.dataset.i;render()}}
+$('fig').addEventListener('click',pick);$('fig').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}});
+// SAVE FRAME: one self-contained HTML file with figure, table, timestamp and the values as JSON, with their SHA-256 fingerprint
+async function saveFrame(){const fr=cur<0?null:frames[cur];
+ const fig=$('fig').cloneNode(true);fig.removeAttribute('id');fig.querySelectorAll('[style*="stroke-dasharray:5 3"]').forEach(e=>e.setAttribute('style',e.getAttribute('style').replace(';stroke:var(--ink);stroke-width:1.6;stroke-dasharray:5 3','')));fig.setAttribute('style','width:100%;max-width:780px;height:auto;display:block;margin:0 auto');
+ const css=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n');
+ const when=fr?tstr(fr.t):'Figure 1 · reference at launch';
+ const data={scheme:'R.C.A.P. circular scheme · autonomous spacecraft, 36 parameters',frame:fr?cur+1:0,frames:frames.length,time:when,state:$('state').textContent,
+  code:ghex(gencode(fr)),parameters:P.map((p,i)=>({number:i+1,coordinate:gcoord(i),name:p.n,unit:p.u||'',value:+(+(fr?fr.v[i]:p.rif)).toFixed(6),status:{v:'within norms',a:'beyond B1',r:'beyond B2'}[fr?fr.L[i]:'v']}))};
+ const json=JSON.stringify(data,null,1);let hash='';
+ try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(json));hash=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){hash=''}
+ const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+ const doc=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(data.scheme)} · ${esc(when)}</title><style>${css}
+body{max-width:820px;margin:0 auto;padding:16px}.fh{font-size:14px;color:var(--muted,#555);margin:4px 0 12px}pre{white-space:pre-wrap;font-size:11px}</style></head><body>
+<h1 style="font-size:20px;margin:8px 0">${esc(data.scheme)}</h1><p class="fh"><b>${esc(when)}</b> · frame ${data.frame} of ${data.frames} · ${esc(data.state)}</p>
+${fig.outerHTML}<h2 style="font-size:16px">Control grid</h2>${gclone()}<h2 style="font-size:16px">${esc($('ttitle').textContent)}</h2><div class="tablewrap">${$('tab').outerHTML}</div>
+<p class="fh">Coded frame (${gencode(fr).length} bytes): <code>${ghex(gencode(fr))}</code></p><p class="fh">SHA-256 fingerprint of the values: <code>${hash||'—'}</code></p>
+<script type="application/json" id="frame-data">${json.replace(/</g,'\\u003c')}<\/script></body></html>`;
+ const fn='spacecraft-frame-'+(fr?tstr(fr.t).replace(/[^0-9a-z]+/gi,''):'reference')+'.html';let dl=null;try{if(window.claude&&typeof claude.use==='function')dl=await claude.use('downloads')}catch(e){dl=null}if(dl){try{await dl.save({filename:fn,data:doc});return}catch(e){}}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([doc],{type:'text/html'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+$('save').addEventListener('click',saveFrame);
+function gclone(){const g=$('gfig').cloneNode(true);g.removeAttribute('id');g.setAttribute('style','width:100%;max-width:780px;height:auto;display:block;margin:0 auto');return g.outerHTML}
+function figclone(){const f=$('fig').cloneNode(true);f.removeAttribute('id');f.querySelectorAll('path[data-i]').forEach(e=>{if(/fill:transparent/.test(e.getAttribute('style')||''))e.remove()});f.querySelectorAll('[data-i]').forEach(e=>{e.removeAttribute('data-i');e.removeAttribute('tabindex');e.removeAttribute('role');e.removeAttribute('aria-label');e.removeAttribute('class')});
+ f.querySelectorAll('[style*="stroke-dasharray:5 3"]').forEach(e=>e.setAttribute('style',e.getAttribute('style').replace(';stroke:var(--ink);stroke-width:1.6;stroke-dasharray:5 3','')));f.setAttribute('style','width:100%;max-width:780px;height:auto;display:block;margin:0 auto');return f.outerHTML}
+async function sha(txt){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return ''}}
+function frameData(k){const fr=k<0?null:frames[k];const code=gencode(fr);
+ return {frame:k+1,time:fr?tstr(fr.t):'Figure 1 · reference at launch',minutes:fr?Math.round(fr.t*1440):0,state:stateOf(fr)[0],code_bytes:code.length,code:ghex(code),
+  parameters:P.map((p,i)=>({number:i+1,coordinate:gcoord(i),name:p.n,unit:p.u||'',value:+(+(fr?fr.v[i]:p.rif)).toFixed(6),status:{v:'within norms',a:'beyond B1',r:'beyond B2',g:'uncertain measurement'}[fr?fr.L[i]:'v']}))}}
+async function dlFile(fn,data,type){let dl=null;try{if(window.claude&&typeof claude.use==='function')dl=await claude.use('downloads')}catch(e){dl=null}
+ if(dl){try{await dl.save({filename:fn,data});return}catch(e){}}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+// STORE THE LOG FILE: the whole sequence of frames, each with the two figures (SVG), the table of values, the time,
+// the coded frame and the SHA-256 fingerprint of its data, in a single HTML file readable without any program; plus the data as JSON.
+async function buildLog(){const keep=cur,was=!!timer;if(was)stop();const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+ const css=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n');const secs=[],recs=[];
+ for(let k=-1;k<frames.length;k++){NOKEY=k>=0;cur=k;render();const d=frameData(k);const json=JSON.stringify(d);d.sha256=await sha(json);recs.push(d);
+  secs.push(`<section class="fr" id="f${k+1}"><h2>Frame ${k+1} of ${frames.length} · ${esc(d.time)}</h2><p class="fh">${esc(d.state)}</p><div class="two"><div>${figclone()}</div><div>${gclone()}</div></div><div class="tablewrap">${$('tab').outerHTML.replace(' id="tab"','')}</div><p class="fh">Coded frame, ${d.code_bytes} bytes: <code>${d.code}</code></p><p class="fh">SHA-256 fingerprint of the frame data: <code>${d.sha256}</code></p></section>`)}
+ NOKEY=false;cur=keep;render();
+ const head={scheme:'Autonomous spacecraft, 36 parameters: published circular scheme and control grid',author:'Rodolfo Berretti, ORCID 0009-0008-3313-1951',published_circle:{it:'10.5281/zenodo.24398663',en:'10.5281/zenodo.24399196'},
+  rule:'sha256 = SHA-256 of the JSON string of the frame, without the sha256 field, in the field order recorded here',frames:recs};
+ const all=JSON.stringify(head,null,1);const hall=await sha(all);
+ const idx=recs.map(d=>`<tr><td><a href="#f${d.frame}">${d.frame}</a></td><td>${esc(d.time)}</td><td>${esc(d.state)}</td><td><code>${d.sha256.slice(0,16)}…</code></td></tr>`).join('');
+ const doc=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Log file · ${esc(head.scheme)}</title><style>${css}
+body{max-width:1500px;margin:0 auto;padding:16px}.fh{font-size:13px;color:#5D6B75;margin:4px 0 8px;word-break:break-all}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:1000px){.two{grid-template-columns:1fr}}
+section.fr{border-top:2px solid #C9D1D6;padding-top:10px;margin-top:18px;break-before:page}section.fr h2{font-size:17px}table.idx{border-collapse:collapse;font-size:13px}table.idx td,table.idx th{border-bottom:1px solid #C9D1D6;padding:2px 8px;text-align:left}</style></head><body>
+<h1 style="font-size:20px">Graphical log file · ${esc(head.scheme)}</h1><p class="fh">${esc(head.author)} · Published circular scheme: Italian ${head.published_circle.it}; English ${head.published_circle.en}. Each frame brings together the two figures, the table of values, the time, the coded frame (9 bits per parameter) and the SHA-256 fingerprint of its data. The complete data are at the end of the file, as JSON, and in the .json file saved with it.</p>
+<p class="fh">SHA-256 fingerprint of the complete JSON data: <code>${hall}</code></p>
+<table class="idx"><tr><th>No.</th><th>Time</th><th>Status</th><th>Fingerprint</th></tr>${idx}</table>
+${secs.join('\n')}
+<script type="application/json" id="log-data">${all.replace(/</g,'\\u003c')}<\/script></body></html>`;
+ if(was)start();return {doc,all,recs,hall}}
+async function saveLog(){const b=$('savelog');b.disabled=true;$('logmsg').textContent='Preparing the log file…';
+ try{const {doc,all,recs}=await buildLog();await dlFile('spacecraft-log-file.html',doc,'text/html');await dlFile('spacecraft-log-file.json',all,'application/json');
+  $('logmsg').textContent=`Log file stored: ${recs.length} frames, Figure 1 included (spacecraft-log-file.html and spacecraft-log-file.json).`}
+ catch(e){$('logmsg').textContent='Saving failed: '+e.message}b.disabled=false}
+$('savelog').addEventListener('click',saveLog);
+
+$('bc').addEventListener('click',()=>setBars('c'));
+cur=frames.length-1;render();
+}
+</script>
+
+</body></html>

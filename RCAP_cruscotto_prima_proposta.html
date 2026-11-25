@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cruscotto R.C.A.P. – prima proposta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F1F4F5; --panel:#FFFFFF; --ink:#18232C; --muted:#5D6B75; --line:#C9D1D6; --ref:#8A949B;
+  --ok:#3B6D11; --warn:#F28500; --bad:#F26462; --bad-ring:#E04846; --bad-text:#FF6E6C;
+  --sel:#18232C; --sel-ink:#FFFFFF; --halo:#FFFFFF;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F171D; --panel:#16212A; --ink:#E3E9ED; --muted:#98A6B0; --line:#2C3A45; --ref:#7E8A93;
+    --ok:#5E9A24; --warn:#FF9A1F; --bad:#FF7A78; --bad-ring:#F05A58; --bad-text:#FF8A88;
+    --sel:#E3E9ED; --sel-ink:#0F171D; --halo:#16212A;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F171D; --panel:#16212A; --ink:#E3E9ED; --muted:#98A6B0; --line:#2C3A45; --ref:#7E8A93;
+  --ok:#5E9A24; --warn:#FF9A1F; --bad:#FF7A78; --bad-ring:#F05A58; --bad-text:#FF8A88;
+  --sel:#E3E9ED; --sel-ink:#0F171D; --halo:#16212A;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.5}
+main{max-width:1600px;margin:0 auto;padding:14px 16px 20px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:8px}
+h1{font-size:22px;font-weight:600;margin:0;letter-spacing:-0.01em}
+.sub{color:var(--muted);font-size:13px;margin:2px 0 0}
+.figs{display:flex;gap:6px;flex-wrap:wrap}
+.figs button{font:inherit;font-size:14px;padding:7px 12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;cursor:pointer}
+.figs button[aria-pressed="true"]{background:var(--sel);color:var(--sel-ink);border-color:var(--sel)}
+.figs button:focus-visible{outline:2px solid var(--warn);outline-offset:2px}
+.figdesc{color:var(--muted);font-size:13px;margin:0 0 12px}
+.board{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.panel svg{max-height:46vh}
+#sec{max-height:40vh}
+.ptitle{grid-column:1/-1;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:8px}
+.ptitle h2{font-size:16px;font-weight:600;margin:0}
+.ptitle span{font-size:13px;color:var(--muted)}
+svg{width:100%;height:auto;display:block}
+.lbl{fill:var(--muted);font-size:11px;font-family:inherit}
+.lbl.hi{fill:var(--ink);font-weight:600}
+.secname{font-size:11px;font-weight:600;font-family:inherit}
+h1{font-size:19px;line-height:1.3;max-width:1100px}
+@media print{.figs{display:none}body{background:#fff}main{padding:0;max-width:none}.board{grid-template-columns:minmax(0,2.15fr) minmax(0,1fr);gap:10px}.board>.panel:first-child{display:grid;grid-template-columns:minmax(0,0.88fr) minmax(0,1.12fr);gap:6px 16px;align-items:start}#sec{max-height:310px}.note{margin-top:4px}}
+.ts{fill:var(--ink);font-size:12px;font-family:inherit;font-variant-numeric:tabular-nums}
+.ts.r{fill:var(--bad-text)}
+.legend{font-size:12px;color:var(--muted);margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+.legend i.d{border-top:2px dashed}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--warn);vertical-align:middle;margin-right:5px;box-shadow:0 0 0 2px var(--halo)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;line-height:1.35;font-variant-numeric:tabular-nums}
+th{font-weight:500;color:var(--muted);font-size:12px;text-align:right;padding:2px 6px 4px}
+th:nth-child(2){text-align:left}
+td{padding:2px 6px;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+td.n{color:var(--muted);width:28px}
+td.v{text-align:right;font-weight:600;white-space:nowrap}
+td.lim{text-align:right;white-space:nowrap;color:var(--muted)}
+tr.grp td{font-weight:600;color:var(--ink);padding-top:6px;border-bottom:1px solid var(--line)}
+.s-v{color:var(--ok)} .s-a{color:var(--warn)} .s-r{color:var(--bad-text)} .s-off{color:var(--ok);font-weight:400}
+.note{font-size:12px;color:var(--muted);margin-top:8px}
+@media (max-width:1000px){.board{grid-template-columns:1fr}.panel svg,#sec{max-height:none}}
+.serie{display:none}
+body.serie-only .board,body.serie-only .figdesc,body.serie-only .note{display:none}
+body.serie-only .serie{display:block}
+.serie-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) ;gap:0;align-items:start;margin-top:10px}
+.serie-cell{position:relative;padding:0 10px;border-left:1px solid var(--line)}
+.serie-cell:first-child{border-left:none}
+.serie-cell .cap{font-size:13px;font-weight:600;margin:6px 0 0;text-align:center}
+.serie-cell .cap span{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.serie-arrow{position:absolute;left:-9px;top:44%;font-size:16px;color:var(--muted);background:var(--bg);line-height:1}
+.serie-open{font-size:12px;color:var(--muted);margin:14px 0 0;border-top:1px solid var(--line);padding-top:8px}
+.serie-sub{font-size:13px;font-weight:600;margin:14px 0 0;border-top:1px solid var(--line);padding-top:8px}
+svg.mini{max-height:230px}
+.serie-text{font-size:13px;color:var(--ink);max-width:1100px;margin:4px 0 0}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <h1>Prima proposta di modello di cruscotto R.C.A.P. per veicoli a guida autonoma (sottomarino a guida autonoma AI e con diversa matematica in navetta spaziale) e report di associazione al file di log della missione</h1>
+    <p class="sub">Rodolfo Berretti · ORCID 0009-0008-3313-1951 · 11 ottobre 2026 · versione 1.1 del 12 ottobre 2026</p>
+    <p class="sub">Caso di esempio: missione di esplorazione batimetrica con un veicolo subacqueo autonomo. Valori illustrativi; pesi e soglie non ancora fissati.</p>
+  </div>
+  <div class="figs" role="group" aria-label="Figura da mostrare">
+    <button data-f="1" aria-pressed="true">Figura 1</button>
+    <button data-f="2" aria-pressed="false">Figura 2</button>
+    <button data-f="3" aria-pressed="false">Figura 3</button>
+    <button data-f="4" aria-pressed="false">Figura 4</button>
+  </div>
+</header>
+<p class="figdesc" id="figdesc"></p>
+
+<section class="serie" aria-label="Sequenza delle quattro figure">
+  <div class="serie-row">
+    <div class="serie-cell"><svg id="s1" viewBox="-34 -26 448 426"></svg><p class="cap">Figura 1<span>Riferimento all’immersione</span></p></div>
+    <div class="serie-cell"><span class="serie-arrow">&#9654;</span><svg id="s2" viewBox="-34 -26 448 426"></svg><p class="cap">Figura 2<span>Primo cambio di colore, stessa forma</span></p></div>
+    <div class="serie-cell"><span class="serie-arrow">&#9654;</span><svg id="s3" viewBox="-34 -26 448 426"></svg><p class="cap">Figura 3<span>Stato osservato con la Figura 1</span></p></div>
+    <div class="serie-cell"><span class="serie-arrow">&#9654;</span><svg id="s4" viewBox="-34 -26 448 426"></svg><p class="cap">Figura 4<span>Figure 3 e 1 con il punto di non ritorno</span></p></div>
+  </div>
+  <p class="serie-sub">Strumenti di missione, dettaglio del parametro 10</p>
+  <div class="serie-row">
+    <div class="serie-cell"><svg id="m1" class="mini" viewBox="0 -22 260 294"></svg></div>
+    <div class="serie-cell"><span class="serie-arrow">&#9654;</span><svg id="m2" class="mini" viewBox="0 -22 260 294"></svg></div>
+    <div class="serie-cell"><span class="serie-arrow">&#9654;</span><svg id="m3" class="mini" viewBox="0 -22 260 294"></svg></div>
+    <div class="serie-cell"><span class="serie-arrow">&#9654;</span><svg id="m4" class="mini" viewBox="0 -22 260 294"></svg></div>
+  </div>
+  <div class="legend" style="justify-content:center;margin-top:12px">
+    <span><i style="border-color:var(--ok)"></i>nella norma</span>
+    <span><i style="border-color:var(--warn)"></i>attenzione</span>
+    <span><i style="border-color:var(--bad)"></i>oltre soglia</span>
+    <span><b></b>vertice variato</span>
+    <span><i class="d" style="border-color:var(--ref)"></i>riferimento</span>
+    <span><i class="d" style="border-color:var(--bad)"></i>non ritorno</span>
+  </div>
+  <p class="serie-open">Versione interattiva: il file RCAP_cruscotto_prima_proposta.html, allegato a questo deposito, si apre in qualsiasi browser con un doppio clic o trascinandolo in una finestra. I pulsanti Figura 1, Figura 2, Figura 3 e Figura 4 mostrano ciascuna figura con la propria tabella. Non richiede installazione né connessione a Internet.</p>
+</section>
+
+<div class="board">
+<section class="panel" aria-labelledby="t-main">
+  <div class="ptitle"><h2 id="t-main">Veicolo</h2><span>16 parametri in quattro settori</span></div>
+  <div>
+    <svg id="main" viewBox="-34 -26 448 426" role="img" aria-label="Poligono principale a 16 parametri"></svg>
+    <div class="legend">
+      <span><i style="border-color:var(--ok)"></i>nella norma</span>
+      <span><i style="border-color:var(--warn)"></i>attenzione</span>
+      <span><i style="border-color:var(--bad)"></i>oltre soglia</span>
+      <span><b></b>vertice variato</span>
+    <span><i class="d" style="border-color:var(--ref)"></i>riferimento</span>
+      <span id="lg-pnr"><i class="d" style="border-color:var(--bad)"></i>non ritorno</span>
+    </div>
+  </div>
+  <div class="tw"><table id="tmain"></table></div>
+</section>
+
+<section class="panel" aria-labelledby="t-sec">
+  <div class="ptitle"><h2 id="t-sec">Strumenti di missione</h2><span>Dettaglio del parametro 10</span></div>
+  <div>
+    <svg id="sec" viewBox="0 -22 260 294" role="img" aria-label="Poligono degli strumenti di missione a 12 parametri"></svg>
+  </div>
+  <div class="tw"><table id="tsec"></table></div>
+</section>
+</div>
+
+<p class="note">Ogni numero è un parametro sul proprio raggio; il vertice si muove solo lungo il raggio e il lato colorato è quello alla sua destra. Il vertice del parametro variato porta un punto del colore del suo livello, così la variazione resta attribuita al parametro giusto anche quando i lati vicini si inclinano. Fattore di lettura k, costante per la missione e fissato in pianificazione, uno per tipo di figura: k = 1 per le Figure 1 e 2; per le Figure 3 e 4 il più grande valore non superiore a 1 che tiene ogni vertice possibile fra 0,3 R e 1,6 R (Figura 3: intervalli operativi previsti; Figura 4: stato osservato e limiti di non ritorno). Il k serve solo alla lettura: colori, soglie e tabelle non cambiano. Gli strumenti spenti restano verdi sulla forma di riferimento. Carica residua calcolata dai consumi (corrente × tensione del motore, consumo dei vitali, consumo di missione) con andamento lineare fra due figure. Punto di non ritorno stimato per estrapolazione lineare delle ultime due figure: il primo parametro a raggiungere il proprio limite è la temperatura della batteria.</p>
+<p class="note"><b>Versione 1.1 (12 ottobre 2026), correzioni rispetto alla versione 1.0.</b> Parametro 16 (infiltrazione): intestazioni B1 e B2 della tabella erano invertite, ora B1 “—” e B2 “sì”. Carica residua (parametro 11) e tensione della batteria (parametro 12) resi coerenti con i consumi indicati. Limiti di non ritorno: indicati solo per i parametri che limitano la missione in questo scenario, tutti oltre la propria soglia B2; gli altri riportano “—”. Poligono del non ritorno della Figura 4 disegnato con la stessa scala dello stato osservato (fattore k₄). Ora del non ritorno ricalcolata: 10:34:55 UTC. Aggiunti il punto colorato al vertice dei parametri variati e il fattore di lettura k per tipo di figura. I valori restano illustrativi.</p>
+</main>
+
+<script>
+const NS='http://www.w3.org/2000/svg';
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const SEC=[[0,4],[4,8],[8,13],[13,16]];
+const SN=['Navigazione','Propulsione e governo','Energia','Integrità'];
+// Parametri: rif = valore di riferimento; b1,b2 = soglie sullo scostamento dal riferimento (mode 'dev') o sul valore (mode 'max'); u = unità
+const P=[
+ {n:'Profondità',u:'m',rif:2480,b1:10,b2:25,m:'dev',d:0},
+ {n:'Incertezza di posizione',u:'m',rif:0,b1:5,b2:10,m:'max',d:1},
+ {n:'Perdita aggancio DVL',u:'s',rif:0,b1:30,b2:120,m:'max',d:0},
+ {n:'Aggiornamento acustico',u:'s',rif:0,b1:60,b2:180,m:'max',d:0},
+ {n:'Timoni di direzione (errore)',u:'°',rif:0,b1:1,b2:3,m:'max',d:1},
+ {n:'Timoni di profondità (errore)',u:'°',rif:0,b1:1,b2:3,m:'max',d:1},
+ {n:'Giri elica',u:'giri/min',rif:220,b1:20,b2:35,m:'dev',d:0},
+ {n:'Corrente motore',u:'A',rif:24,b1:2,b2:6,m:'dev',d:0},
+ {n:'Consumo vitali',u:'kW',rif:1.20,b1:0.15,b2:0.35,m:'dev',d:2},
+ {n:'Consumo missione',u:'kW',rif:0.38,b1:0.10,b2:0.20,m:'dev',d:2},
+ {n:'Carica residua',u:'kWh',rif:67,b1:null,b2:null,m:'dyn',d:1},
+ {n:'Tensione batteria',u:'V',rif:48.0,b1:1.5,b2:3,m:'dev',d:1},
+ {n:'Temperatura batteria',u:'°C',rif:20,b1:10,b2:15,m:'dev',d:0},
+ {n:'Temperatura interna',u:'°C',rif:22,b1:8,b2:12,m:'dev',d:0},
+ {n:'Umidità interna',u:'%',rif:15,b1:10,b2:20,m:'dev',d:0},
+ {n:'Infiltrazione',u:'',rif:0,b1:null,b2:1,m:'bool',d:0}
+];
+const PH=[[0,4,'Ricerca'],[4,6,'Ispezione'],[6,10,'Ambiente'],[10,12,'Supporto']];
+const SNM=['Sonar ad apertura sintetica','Ecoscandaglio multifascio','Profilatore di sottofondo','Magnetometro','Fotocamera con LED','Profilatore laser','Torbidità','O₂','CO₂','CH₄','CTD','Velocità del suono'];
+const fmt=(x,d)=>x.toFixed(d).replace('.',',');
+function level(p,v){
+ if(p.m==='bool')return v>=1?'r':'v';
+ if(p.m==='dyn')return 'v';
+ const e=p.m==='dev'?Math.abs(v-p.rif):v;
+ return e>p.b2?'r':e>p.b1?'a':'v';
+}
+function shape(p,v){
+ if(p.m==='bool')return v>=1?1.4:1;
+ if(p.m==='dyn')return 1-0.35*Math.max(0,(p.rif-v)/p.rif)*0.4;
+ const e=p.m==='dev'?(v-p.rif):v;
+ return 1+0.35*e/p.b2;
+}
+function show(p,v){
+ if(v===null)return '—';
+ if(p.m==='bool')return v>=1?'sì':'no';
+ return fmt(v,p.d)+(p.u?' '+p.u:'');
+}
+function thr(p,b){
+ if(p.m==='dyn')return 'dinamica';
+ if(p.m==='bool')return b===2?'sì':'—';
+ const x=b===1?p.b1:p.b2;return (p.m==='dev'?'±':'')+fmt(x,p.d);
+}
+const ON=[true,true,true,true,false,false,false,false,false,false,true,true];
+const SV=['180 W','110 W','60 W','10 W','spento','spento','spento','spento','spento','spento','17 W','3 W'];
+const ST={
+ 1:{desc:'Figura 1: riferimento all\u2019immersione. Tutti i parametri sui valori di riferimento, strumenti di missione spenti.',head:'Valore',
+    v:P.map(p=>p.rif),son:Array(12).fill(false),sval:Array(12).fill('spento'),same:false},
+ 2:{desc:'Figura 2: primo cambio di colore. Stessa forma della Figura 1, cambiano solo i colori: verde sotto B1, arancione fra B1 e B2, rosso oltre B2. Tre parametri superano B1 nello stesso fotogramma: corrente del motore, consumo dei vitali, temperatura della batteria.',head:'Valore',
+    v:[2480,2.4,0,35,0.2,0.2,208,27,1.36,0.38,66.2,47.8,31,22,16,0],son:ON,sval:SV,same:true},
+ 3:{desc:'Figura 3: stato osservato con elica impedita. Giri e corrente oltre B2, consumo dei vitali e temperatura della batteria fra B1 e B2; gli strumenti di ricerca lavorano nella norma.',head:'Valore',
+    v:[2480,3.1,0,42,0.4,0.3,182,31,1.46,0.38,63.3,47.5,33,22,18,0],son:ON,sval:SV,same:false}
+};
+ST[1].ts=['14 maggio 2027','08:00:00 UTC'];ST[2].ts=['14 maggio 2027','08:17:50 UTC'];ST[3].ts=['14 maggio 2027','09:12:40 UTC'];
+// Intervalli operativi previsti in pianificazione (minimo, massimo) per il calcolo di k3
+const OP=[[2460,2500],[0,6],[0,60],[0,90],[0,1.5],[0,1.5],[175,240],[20,32],[1.0,1.5],[0.3,0.45],[25,67],[46,49],[16,34],[19,27],[12,22],[0,0]];
+// Limiti di non ritorno (null = parametro non limitante in questo scenario)
+const PV=[null,null,null,null,null,null,70,46,2.20,null,18,40.8,36,null,null,null];
+// Fattore di lettura della Figura 4: il più grande k<=1 che tiene stato osservato e limiti di non ritorno fra 0,3 R e 1,6 R
+const OUT=1.6,IN=0.3;
+function kDa(valori){let k=1;valori.forEach(([i,x])=>{const o=shape(P[i],x)-1;const need=o>0?(OUT-1)/o:(o<0?(1-IN)/(-o):Infinity);if(need<k)k=need;});return k;}
+const K3=kDa(OP.flatMap((r,i)=>r.map(x=>[i,x])));
+const K4=(()=>{let k=1;P.forEach((p,i)=>[ST[3].v[i],PV[i]].forEach(x=>{if(x===null||(i===9&&false))return;const o=shape(p,x)-1;const need=o>0?(OUT-1)/o:(o<0?(1-IN)/(-o):Infinity);if(need<k)k=need;}));return k;})();
+ST[1].k=1;ST[2].k=1;ST[3].k=K3;
+ST[4]=Object.assign({},ST[3],{pnrt:'10:34:55 UTC',k:K4,desc:'Figura 4: lo stato osservato (Figura 3) con il riferimento (Figura 1) e il poligono del punto di non ritorno, disegnati con lo stesso fattore di lettura k₄. I parametri senza limite di non ritorno in questo scenario hanno il vertice del poligono rosso sul cerchio esterno.',
+ pv:PV});
+ST[4].pnr=PV.map((x,i)=>x===null?OUT:1+K4*(shape(P[i],x)-1));
+
+function mk(svg,t,at){const e=document.createElementNS(NS,t);for(const k in at)e.setAttribute(k,at[k]);svg.appendChild(e);return e;}
+function pt(c,r,d){const a=d*Math.PI/180;return [c.cx+r*Math.sin(a),c.cy-r*Math.cos(a)];}
+function lbl(svg,x,y,s,cls){const e=mk(svg,'text',{x,y,'text-anchor':'middle','dominant-baseline':'central',class:cls||'lbl'});e.textContent=s;}
+function col(l){return css(l==='r'?'--bad':l==='a'?'--warn':'--ok');}
+function figure(svg,c,n,f,l,reach,opts){
+ const G=css('--ref');
+ for(let j=0;j<n;j++){const e=pt(c,reach,360/n*j);mk(svg,'line',{x1:c.cx,y1:c.cy,x2:e[0],y2:e[1],stroke:G,'stroke-width':0.4,'stroke-dasharray':'1 3'});}
+ if(opts.axes)opts.axes.forEach(a=>{const q=pt(c,opts.axisLen,360/n*a);mk(svg,'line',{x1:c.cx,y1:c.cy,x2:q[0],y2:q[1],stroke:G,'stroke-width':1.6});});
+ if(opts.ring){const rank={v:0,a:1,r:2};opts.ring.forEach(([a,b])=>{let w='v';for(let i=a;i<b;i++)if(rank[l[i]]>rank[w])w=l[i];
+   const Pp=pt(c,opts.ringR,a*360/n+1.5),Q=pt(c,opts.ringR,b*360/n-1.5),lg=(b-a)*360/n>180?1:0;
+   mk(svg,'path',{d:`M${Pp[0]} ${Pp[1]} A${opts.ringR} ${opts.ringR} 0 ${lg} 1 ${Q[0]} ${Q[1]}`,fill:'none',stroke:css(w==='r'?'--bad-ring':w==='a'?'--warn':'--ok'),'stroke-width':6});});}
+ if(opts.two)mk(svg,'circle',{cx:c.cx,cy:c.cy,r:OUT*c.R,fill:'none',stroke:G,'stroke-width':0.5,'stroke-dasharray':'2 4'});
+ const v=f.map((k,j)=>pt(c,c.R*k,360/n*j));
+ v.forEach(q=>mk(svg,'line',{x1:c.cx,y1:c.cy,x2:q[0],y2:q[1],stroke:G,'stroke-width':0.6}));
+ mk(svg,'polygon',{points:Array.from({length:n},(_,j)=>pt(c,c.R,360/n*j).join(',')).join(' '),fill:'none',stroke:G,'stroke-width':1.5,'stroke-dasharray':'4 3'});
+ if(opts.pnr)mk(svg,'polygon',{points:opts.pnr.map((k,j)=>pt(c,c.R*k,360/n*j).join(',')).join(' '),fill:'none',stroke:css('--bad'),'stroke-width':1.5,'stroke-dasharray':'5 3'});
+ for(let j=0;j<n;j++){const A=v[j],B=v[(j+1)%n];mk(svg,'line',{x1:A[0],y1:A[1],x2:B[0],y2:B[1],stroke:col(l[j]),'stroke-width':opts.sw,'stroke-linecap':'round'});}
+ v.forEach((q,j)=>{if(l[j]==='v')mk(svg,'circle',{cx:q[0],cy:q[1],r:opts.sw*0.8,fill:G});
+  else mk(svg,'circle',{cx:q[0],cy:q[1],r:opts.sw*1.9,fill:col(l[j]),stroke:css('--halo'),'stroke-width':2,class:'vdot'});});
+ for(let i=0;i<n;i++){const q=pt(c,opts.numR,360/n*i);lbl(svg,q[0],q[1],i+1,opts.hi===i?'lbl hi':'lbl');}
+}
+function sym(svg,t,x,y,G){
+ G=G||css('--ref');const g={fill:'none',stroke:G,'stroke-width':1.5};
+ const m=(tg,a)=>mk(svg,tg,Object.assign(a,g));
+ if(t==0){m('circle',{cx:x,cy:y,r:9});mk(svg,'polygon',{points:`${x},${y-7} ${x+3},${y+2} ${x-3},${y+2}`,fill:G});}
+ if(t==1){mk(svg,'circle',{cx:x,cy:y,r:2.5,fill:G});[0,120,240].forEach(r=>m('ellipse',{cx:x,cy:y-6,rx:2.5,ry:5,transform:`rotate(${r} ${x} ${y})`}));}
+ if(t==2){m('rect',{x:x-8,y:y-5,width:16,height:10,rx:1});mk(svg,'rect',{x:x+8,y:y-2,width:2,height:4,fill:G});m('line',{x1:x-4,y1:y,x2:x+3,y2:y});}
+ if(t==3){m('path',{d:`M${x-7} ${y-8} L${x+7} ${y-8} L${x+7} ${y-1} Q${x+7} ${y+6} ${x} ${y+9} Q${x-7} ${y+6} ${x-7} ${y-1} Z`});}
+}
+function stamp(svg,x,y,lines,cls){lines.forEach((t,i)=>{const e=mk(svg,'text',{x,y:y+i*15,'text-anchor':'end','dominant-baseline':'central',class:cls||'ts'});e.textContent=t;});}
+function render(k){
+ const s=ST[k];
+ const off=!s.son.some(x=>x);
+ const L=P.map((p,i)=>(i===9&&off)?'v':level(p,s.v[i]));
+ const kk=s.k||1;
+ const F=s.same?Array(16).fill(1):P.map((p,i)=>(i===9&&off)?1:1+kk*(shape(p,s.v[i])-1));
+ document.querySelectorAll('.figs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f==k?'true':'false'));
+ document.getElementById('figdesc').textContent=s.desc;
+ document.getElementById('lg-pnr').style.display=s.pnr?'':'none';
+ const svg=document.getElementById('main');svg.innerHTML='';
+ const M={cx:190,cy:186,R:70},RING=148;
+ figure(svg,M,16,F,L,RING-6,{axes:[0,4,8,13],axisLen:RING+6,ring:SEC,ringR:RING,two:!!s.pnr,pnr:s.pnr,sw:3,numR:RING+15,hi:9});
+ SEC.forEach(([a,b],i)=>{const q=pt(M,RING+31,(a+b)/2*22.5);const sl=L.slice(a,b),w=sl.includes('r')?'--bad-ring':sl.includes('a')?'--warn':'--ok';sym(svg,i,q[0],q[1],css(w));const nm=[['Navigazione'],['Propulsione','e governo'],['Energia'],['Integrità']][i];const up=q[1]<M.cy;nm.forEach((t,k)=>{const e=mk(svg,'text',{x:q[0],y:up?q[1]-18-(nm.length-1-k)*12:q[1]+18+k*12,'text-anchor':'middle','dominant-baseline':'central',class:'secname'});e.style.fill=css(w);e.textContent=t;});});
+ if(s.pnr){lbl(svg,M.cx-8,M.cy-M.R,'R');lbl(svg,M.cx-14,M.cy-OUT*M.R,'1,6 R');}
+ mk(svg,'circle',{cx:28,cy:30,r:13,fill:'none',stroke:css('--ok'),'stroke-width':3});lbl(svg,28,30,'SC');
+ stamp(svg,410,-12,[...s.ts,'k = '+fmt(s.k,2)]);
+ if(s.pnrt)stamp(svg,374,363,['Non ritorno stimato',s.pnrt],'ts r');
+ const nc=s.pnr?6:5;
+ let h=`<thead><tr><th></th><th>Parametro</th><th>${s.head}</th><th>B1</th><th>B2</th>${s.pnr?'<th>Non ritorno</th>':''}</tr></thead><tbody>`;
+ SEC.forEach(([a,b],g)=>{h+=`<tr class="grp"><td colspan="${nc}">${SN[g]}</td></tr>`;
+  for(let i=a;i<b;i++){const p=P[i];h+=`<tr><td class="n">${i+1}</td><td>${p.n}</td><td class="v ${(i===9&&off)?'s-off':'s-'+L[i]}">${(i===9&&off)?'spento':show(p,s.v[i])}</td><td class="lim">${thr(p,1)}</td><td class="lim">${thr(p,2)}</td>${s.pnr?`<td class="lim">${show(p,s.pv[i])}</td>`:''}</tr>`;}});
+ document.getElementById('tmain').innerHTML=h+'</tbody>';
+ const sv=document.getElementById('sec');sv.innerHTML='';
+ const S={cx:130,cy:147,R:62};
+ stamp(sv,256,-10,s.ts);
+ const sf=s.same?Array(12).fill(1):s.son.map(o=>o?1.18:1);
+ figure(sv,S,12,sf,Array(12).fill('v'),S.R*1.45,{axes:[0,4,6,10],axisLen:S.R*1.5,sw:2.5,numR:S.R*1.68});
+ let t=`<thead><tr><th></th><th>Strumento</th><th>Consumo</th></tr></thead><tbody>`;
+ PH.forEach(([a,b,nm])=>{t+=`<tr class="grp"><td colspan="3">${nm}</td></tr>`;
+  for(let i=a;i<b;i++)t+=`<tr><td class="n">${i+1}</td><td>${SNM[i]}</td><td class="v ${s.son[i]?'s-v':'s-off'}">${s.sval[i]}</td></tr>`;});
+ document.getElementById('tsec').innerHTML=t+'</tbody>';
+}
+function renderSeries(){for(const k of [1,2,3,4]){render(k);document.getElementById('s'+k).innerHTML=document.getElementById('main').innerHTML;document.getElementById('m'+k).innerHTML=document.getElementById('sec').innerHTML;}}
+let cur=1;
+document.querySelectorAll('.figs button').forEach(b=>b.addEventListener('click',()=>{cur=+b.dataset.f;render(cur);}));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{renderSeries();render(cur);});
+renderSeries();render(cur);
+</script>
+</body>
+</html>
+
+</body></html>
